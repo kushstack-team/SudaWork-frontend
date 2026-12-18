@@ -37,6 +37,13 @@ const FreelancerWallet = lazy(() => import('../pages/FreelancerWallet/Freelancer
 const Disputes = lazy(() => import('../pages/Disputes/Disputes'));
 const Notifications = lazy(() => import('../pages/Notifications/Notifications'));
 const Featured = lazy(() => import('../pages/Featured/Featured'));
+
+// Sends the signed-in user to their own public profile.
+const MyProfileRedirect = () => {
+  const { user } = useAuth();
+  if (!user) return null;
+  return <Navigate replace to={user.role === 'client' ? `/clients/${user.id}` : `/freelancers/${user.id}`} />;
+};
 const AdminDashboard = lazy(() => import('../pages/AdminDashboard/AdminDashboard'));
 const NotFound = lazy(() => import('../pages/NotFound/NotFound'));
 const GoogleRegistrationComplete = lazy(() => import('../pages/GoogleRegistrationComplete/GoogleRegistrationComplete'));
@@ -171,6 +178,15 @@ export default function AppRoutes() {
           }
         />
         <Route path="/freelancers/:id" element={<FreelancerProfile />} />
+        {/* One link for everyone (e.g. in email campaigns) that opens the signed-in user's own profile. */}
+        <Route
+          path="/my-profile"
+          element={
+            <ProtectedRoute allowedRoles={['freelancer', 'client']}>
+              <MyProfileRedirect />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/client/profile/edit"
           element={

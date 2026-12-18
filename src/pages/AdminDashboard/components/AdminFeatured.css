@@ -152,9 +152,42 @@
 }
 .af-field input:focus { outline: 2px solid var(--color-primary, #0b6e4f); border-color: transparent; }
 .af-field small { color: #64748b; font-size: 0.8rem; }
-.af-affix { position: relative; }
-.af-affix input { padding-inline-end: 44px; }
-.af-affix em { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: #64748b; font-weight: 700; }
+/* Amount field with its unit as a separate segment. Numbers are typed
+   left-to-right, so the group is LTR: [ 13000 | ج.س ] — the unit can never
+   overlap the digits, whatever the page direction. */
+.af-affix {
+  display: flex;
+  align-items: stretch;
+  direction: ltr;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.af-affix:focus-within { border-color: var(--color-primary, #0b6e4f); box-shadow: 0 0 0 2px rgba(11, 110, 79, 0.18); }
+.af-field .af-affix input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 9px 12px;
+  text-align: left;
+}
+.af-field .af-affix input:focus { outline: none; }
+.af-affix em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 0 12px;
+  background: #f8fafc;
+  border-left: 1px solid #e2e8f0;
+  font-style: normal;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  direction: rtl;
+}
 .af-benefits { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 0; display: grid; gap: 8px; }
 .af-benefits legend { font-weight: 700; font-size: 0.9rem; padding: 0 6px; }
 .af-benefit { display: flex; gap: 6px; }
