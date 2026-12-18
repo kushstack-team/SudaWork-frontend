@@ -11,6 +11,7 @@ import { FEATURES } from '../../constants/features';
 import ErrorState from '../../components/common/ErrorState/ErrorState';
 import ReportModal from '../../components/ReportModal/ReportModal';
 import VerifiedBadge from '../../components/VerifiedBadge/VerifiedBadge';
+import FeaturedBadge from '../../components/FeaturedBadge/FeaturedBadge';
 import { FiFlag } from 'react-icons/fi';
 import defaultAvatar from '../../assets/default-avatar.svg';
 import { 
@@ -135,6 +136,7 @@ const FreelancerProfile = () => {
               <div className="profile-identity-info">
                 <div className="identity-title-row">
                   <h1 className="freelancer-name">{displayName}</h1>
+                  {profile?.isFeatured && <FeaturedBadge size={22} />}
                   {profile?.isVerified && <VerifiedBadge />}
                 </div>
 
@@ -155,14 +157,26 @@ const FreelancerProfile = () => {
               {/* Action Area */}
               <div className="profile-hero-actions">
                 {isOwner ? (
-                  <button
-                    type="button"
-                    className="edit-my-profile-btn"
-                    onClick={() => navigate('/freelancer/profile/edit')}
-                  >
-                    <FiEdit />
-                    <span>تعديل الملف الشخصي</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="edit-my-profile-btn"
+                      onClick={() => navigate('/freelancer/profile/edit')}
+                    >
+                      <FiEdit />
+                      <span>تعديل الملف الشخصي</span>
+                    </button>
+                    {isFeatureAvailable(FEATURES.FEATURED_PROGRAM) && (
+                      <button
+                        type="button"
+                        className={`get-featured-btn${profile?.isFeatured ? ' is-member' : ''}`}
+                        onClick={() => navigate('/featured')}
+                      >
+                        <FeaturedBadge size={18} className="get-featured-btn__seal" />
+                        <span>{profile?.isFeatured ? 'اشتراكك في التوثيق' : 'احصل على التوثيق'}</span>
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <>
                     {canHire && (

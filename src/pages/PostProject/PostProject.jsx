@@ -5,6 +5,7 @@ import Navbar from '../../components/Navbar';
 import DashboardNavbar from '../../components/DashboardNavbar/DashboardNavbar';
 import Footer from '../../components/Footer';
 import { useAuth } from '../../context/auth';
+import { usePlatform } from '../../context/platform';
 import { api } from '../../services/api';
 import useLoader from '../../hooks/useLoader';
 import { PROJECT_STATUS } from '../../constants/projectStatuses';
@@ -82,6 +83,10 @@ const PostProject = () => {
   const [submitError, setSubmitError] = useState('');
 
   const submittingRef = useRef(false);
+  // Platform minimum in SDG (set by the admins in USD). A project posted before
+  // it applied may keep its budget while other fields are edited.
+  const { minProjectBudget } = usePlatform();
+  const [savedBudget, setSavedBudget] = useState(null);
 
   // Form State (initialized from draft if available)
   const [title, setTitle] = useState(() => initialDraft?.title || '');
@@ -211,6 +216,7 @@ const PostProject = () => {
         setSkills(proj.skills || []);
         setDescription(proj.description || '');
         setBudget(proj.budget != null ? String(proj.budget) : '');
+        setSavedBudget(proj.budget != null ? Number(proj.budget) : null);
         setBudgetType(proj.budgetMax ? 'range' : 'fixed');
         setBudgetMax(proj.budgetMax ? String(proj.budgetMax) : '');
         setDeadline(proj.deadline ? proj.deadline.slice(0, 10) : '');
@@ -304,6 +310,8 @@ const PostProject = () => {
     }
     if (!budget || Number(budget) <= 0) {
       errs.budget = budgetType === 'range' ? 'يرجى إدخال الحد الأدنى للميزانية' : 'يرجى تحديد ميزانية تقديرية مناسبة للمشروع';
+    } else if (minProjectBudget && Number(budget) < minProjectBudget && Number(budget) !== savedBudget) {
+      errs.budget = `أقل ميزانية مسموح بها في المنصة هي ${minProjectBudget.toLocaleString('en-US')} ج.س`;
     }
     if (budgetType === 'range') {
       if (!budgetMax || Number(budgetMax) <= 0) errs.budgetMax = 'يرجى إدخال الحد الأعلى للميزانية';
@@ -767,6 +775,9 @@ const PostProject = () => {
                     </div>
                   )}
                   {errors.budget && <span className="form-field-error" role="alert">{errors.budget}</span>}
+                  {!errors.budget && minProjectBudget && (
+                    <span className="form-field-hint">الحد الأدنى للميزانية في المنصة: {minProjectBudget.toLocaleString('en-US')} ج.س</span>
+                  )}
                   {(errors.budgetMax || rangeInvalid) && (
                     <span className="form-field-error" role="alert">{errors.budgetMax || 'يجب أن يكون الحد الأعلى أكبر من الحد الأدنى'}</span>
                   )}

@@ -11,6 +11,7 @@ import useApiData from '../../hooks/useApiData';
 import ErrorState from '../../components/common/ErrorState/ErrorState';
 import defaultAvatar from '../../assets/default-avatar.svg';
 import VerifiedBadge from '../../components/VerifiedBadge/VerifiedBadge';
+import FeaturedBadge from '../../components/FeaturedBadge/FeaturedBadge';
 import {
   FiSearch,
   FiStar,
@@ -438,6 +439,7 @@ const FreelancersBrowse = () => {
                             <Link to={`/freelancers/${freelancer.id}`}>
                               {freelancer.fullName}
                             </Link>
+                            {freelancer.isFeatured && <FeaturedBadge size={16} />}
                             {freelancer.isVerified && <VerifiedBadge compact />}
                           </h3>
                           <p className="freelancer-title-text">{freelancer.title}</p>

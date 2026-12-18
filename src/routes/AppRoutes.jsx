@@ -36,6 +36,7 @@ const ClientPayments = lazy(() => import('../pages/ClientPayments/ClientPayments
 const FreelancerWallet = lazy(() => import('../pages/FreelancerWallet/FreelancerWallet'));
 const Disputes = lazy(() => import('../pages/Disputes/Disputes'));
 const Notifications = lazy(() => import('../pages/Notifications/Notifications'));
+const Featured = lazy(() => import('../pages/Featured/Featured'));
 const AdminDashboard = lazy(() => import('../pages/AdminDashboard/AdminDashboard'));
 const NotFound = lazy(() => import('../pages/NotFound/NotFound'));
 const GoogleRegistrationComplete = lazy(() => import('../pages/GoogleRegistrationComplete/GoogleRegistrationComplete'));
@@ -292,6 +293,8 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        {/* Featured-freelancer plans: public so anyone can see the offer; subscribing needs a freelancer account. */}
+        <Route path="/featured" element={<Featured />} />
         <Route
           path="/notifications"
           element={

@@ -26,7 +26,11 @@ import {
   FiList,
   FiGrid,
   FiMessageSquare,
-  FiMail
+  FiMail,
+  FiSend,
+  FiAward,
+  FiRepeat,
+  FiEye
 } from 'react-icons/fi';
 
 // Modular Tab Components
@@ -44,8 +48,11 @@ import AdminSettingsTab from './components/AdminSettingsTab';
 import AdminFeaturesTab from './components/AdminFeaturesTab';
 import AdminContractsTab from './components/AdminContractsTab';
 import AdminAuditTab from './components/AdminAuditTab';
+import AdminFeaturedTab from './components/AdminFeaturedTab';
+import AdminPricingTab from './components/AdminPricingTab';
+import AdminMonitorTab from './components/AdminMonitorTab';
 
-const TABS = ['overview', 'users', 'escrow', 'withdrawals', 'chat', 'email', 'contracts', 'disputes', 'projects', 'features', 'audit', 'settings'];
+const TABS = ['overview', 'users', 'escrow', 'withdrawals', 'featured', 'pricing', 'chat', 'monitor', 'email', 'freelancer-email', 'contracts', 'disputes', 'projects', 'features', 'audit', 'settings'];
 
 // Title and description shown in the top bar for each section.
 const SECTION_META = {
@@ -55,7 +62,11 @@ const SECTION_META = {
   contracts: { title: 'العقود', subtitle: 'متابعة عقود العمل وحالاتها.' },
   escrow: { title: 'تدقيق المدفوعات', subtitle: 'مطابقة إيداعات العملاء واعتمادها لتفعيل العقود.' },
   withdrawals: { title: 'سحب الأرباح', subtitle: 'اعتماد طلبات سحب المستقلين وتسجيل التحويل.' },
-  email: { title: 'حملات البريد', subtitle: 'مراسلة العملاء بالبريد الإلكتروني، مثل دعوة من لم ينشر مشروعاً بعد.' },
+  email: { title: 'حملات البريد للعملاء', subtitle: 'مراسلة العملاء بالبريد الإلكتروني، مثل دعوة من لم ينشر مشروعاً بعد.' },
+  'freelancer-email': { title: 'حملات البريد للمستقلين', subtitle: 'مراسلة المستقلين، مثل دعوتهم للاشتراك في برنامج المستقل المميز.' },
+  featured: { title: 'المستقلون المميزون', subtitle: 'طلبات الاشتراك في التوثيق المدفوع، والباقات ومزاياها.' },
+  pricing: { title: 'سعر الصرف والأسعار', subtitle: 'سعر الدولار بالجنيه والحد الأدنى لميزانيات المشاريع والعروض.' },
+  monitor: { title: 'محادثات المستخدمين', subtitle: 'عرض للقراءة فقط لمحادثات العملاء والمستقلين، لأغراض الإشراف.' },
   chat: { title: 'المحادثات', subtitle: 'التواصل مع المستخدمين وإشعارات تحويل الأرباح.' },
   disputes: { title: 'النزاعات والبلاغات', subtitle: 'مراجعة البلاغات وإصدار القرارات.' },
   features: { title: 'إدارة الميزات', subtitle: 'تفعيل ميزات المنصة لكل دور.' },
@@ -153,6 +164,8 @@ const AdminDashboard = () => {
   const [payoutNote, setPayoutNote] = useState('');
   const [payoutProof, setPayoutProof] = useState([]);
   const [supportUnread, setSupportUnread] = useState(0);
+  // Pending featured-program requests (sidebar badge); the tab refreshes it.
+  const [featuredPending, setFeaturedPending] = useState(null);
   const [withdrawalRejectTarget, setWithdrawalRejectTarget] = useState(null);
   const [withdrawalRejectReason, setWithdrawalRejectReason] = useState('');
   const [submittingWithdrawalAction, setSubmittingWithdrawalAction] = useState(false);
@@ -691,6 +704,7 @@ const AdminDashboard = () => {
   const pendingPaymentsCount = metrics?.payments?.pending ?? 0;
   const pendingWithdrawalsCount = (metrics?.withdrawals?.pending ?? 0) + (metrics?.withdrawals?.approved ?? 0);
   const openDisputesCount = metrics?.reports?.open ?? 0;
+  const featuredPendingCount = featuredPending ?? metrics?.featured?.pending ?? 0;
   const pendingProjectsCount = metrics?.projects?.pendingReview ?? pendingProjects.length;
   const filteredUsers = usersPage.items;
 
@@ -712,18 +726,24 @@ const AdminDashboard = () => {
       items: [
         { id: 'escrow', label: 'تدقيق المدفوعات', icon: FiDollarSign, badge: pendingPaymentsCount },
         { id: 'withdrawals', label: 'سحب الأرباح', icon: FiTrendingUp, badge: pendingWithdrawalsCount },
+        { id: 'featured', label: 'المستقلون المميزون', icon: FiAward, badge: featuredPendingCount },
+        { id: 'pricing', label: 'سعر الصرف والأسعار', icon: FiRepeat },
       ],
     },
     {
       label: 'التواصل',
       items: [
         { id: 'chat', label: 'المحادثات', icon: FiMessageSquare, badge: supportUnread },
-        { id: 'email', label: 'حملات البريد', icon: FiMail },
+        { id: 'email', label: 'بريد العملاء', icon: FiMail },
+        { id: 'freelancer-email', label: 'بريد المستقلين', icon: FiSend },
       ],
     },
     {
       label: 'الإشراف',
-      items: [{ id: 'disputes', label: 'النزاعات والبلاغات', icon: FiAlertTriangle, badge: openDisputesCount }],
+      items: [
+        { id: 'disputes', label: 'النزاعات والبلاغات', icon: FiAlertTriangle, badge: openDisputesCount },
+        { id: 'monitor', label: 'محادثات المستخدمين', icon: FiEye },
+      ],
     },
     {
       label: 'النظام',
@@ -831,7 +851,15 @@ const AdminDashboard = () => {
 
           {activeTab === 'chat' && <AdminChatTab onUnreadChange={setSupportUnread} />}
 
-          {activeTab === 'email' && <AdminEmailTab onSuccess={showSuccess} onError={showError} />}
+          {activeTab === 'email' && <AdminEmailTab key="client" role="client" onSuccess={showSuccess} onError={showError} />}
+
+          {activeTab === 'freelancer-email' && <AdminEmailTab key="freelancer" role="freelancer" onSuccess={showSuccess} onError={showError} />}
+
+          {activeTab === 'featured' && <AdminFeaturedTab onSuccess={showSuccess} onError={showError} onPendingChange={setFeaturedPending} />}
+
+          {activeTab === 'pricing' && <AdminPricingTab onSuccess={showSuccess} onError={showError} onSaved={reloadPlatform} />}
+
+          {activeTab === 'monitor' && <AdminMonitorTab />}
 
           {!loading && activeTab === 'contracts' && (
             <AdminContractsTab

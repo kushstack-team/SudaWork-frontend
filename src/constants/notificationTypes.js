@@ -27,4 +27,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
   NEW_MESSAGE: 'new_message',
   ACCOUNT_STATUS: 'account_status',
   WELCOME: 'welcome',
+  SUBSCRIPTION_SUBMITTED: 'subscription_submitted',
+  SUBSCRIPTION_APPROVED: 'subscription_approved',
+  SUBSCRIPTION_REJECTED: 'subscription_rejected',
 });

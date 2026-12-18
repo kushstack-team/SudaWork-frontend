@@ -208,6 +208,30 @@
   color: #ffffff;
 }
 
+/* Featured program entry point (owner only) */
+.get-featured-btn {
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1d9bf0, #0b6bb3);
+  color: #fff;
+  font-family: var(--font-primary, 'Tajawal', sans-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(29, 155, 240, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.get-featured-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(29, 155, 240, 0.38); }
+.get-featured-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.get-featured-btn .get-featured-btn__seal { color: #fff; margin: 0; }
+.get-featured-btn.is-member { background: #e8f5fe; color: #0b6bb3; box-shadow: none; border: 1.5px solid #bfe3fc; }
+.get-featured-btn.is-member .get-featured-btn__seal { color: #1d9bf0; }
+
 /* Stats Strip */
 .profile-stats-strip {
   border-top: 1px solid #f1f5f9;
@@ -532,7 +556,8 @@
 
   .hire-me-cta-btn,
   .contact-me-btn,
-  .edit-my-profile-btn {
+  .edit-my-profile-btn,
+  .get-featured-btn {
     width: 100%;
     justify-content: center;
   }

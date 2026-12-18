@@ -15,6 +15,7 @@ export const FEATURES = Object.freeze({
   REVIEWS: 'reviews',
   NOTIFICATIONS: 'notifications',
   DISPUTES: 'disputes',
+  FEATURED_PROGRAM: 'featured_program',
 });
 
 // Arabic labels for the admin feature-management screen.
@@ -30,4 +31,5 @@ export const FEATURE_LABELS = Object.freeze({
   reviews: { name: 'التقييمات', description: 'تقييم الطرف الآخر بعد اكتمال العقد.' },
   notifications: { name: 'الإشعارات', description: 'مركز الإشعارات داخل المنصة.' },
   disputes: { name: 'النزاعات والبلاغات', description: 'فتح النزاعات على العقود والإبلاغ عن المخالفات.' },
+  featured_program: { name: 'برنامج المستقل المميز', description: 'اشتراك المستقلين في التوثيق المدفوع (العلامة الزرقاء وعرض العروض الأخرى).' },
 });

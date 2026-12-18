@@ -353,6 +353,69 @@
   background-color: #f0fdf4;
 }
 
+.proposal-item-card {
+  position: relative;
+}
+
+/* Bids from featured freelancers: a quiet blue accent, not a loud banner. */
+.proposal-item-card.is-featured {
+  border-color: #bfe3fc;
+  background: linear-gradient(180deg, #f5fbff 0%, #ffffff 55%);
+  box-shadow: inset -4px 0 0 #1d9bf0, 0 6px 20px rgba(29, 155, 240, 0.08);
+}
+
+.featured-proposal-tag {
+  position: absolute;
+  top: -11px;
+  inset-inline-end: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #1d9bf0;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px 3px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.featured-proposal-tag .featured-badge { color: #fff; margin: 0; }
+
+.other-bids-strip {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid #bfe3fc;
+  background: #f3faff;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.other-bids-strip__text { display: flex; gap: 10px; align-items: flex-start; flex: 1; min-width: 220px; }
+.other-bids-strip__text .featured-badge { margin: 3px 0 0; }
+.other-bids-strip__text > div { display: grid; gap: 2px; }
+.other-bids-strip__text span { color: #475569; font-size: 0.88rem; line-height: 1.7; }
+.other-bids-strip__btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #1d9bf0;
+  color: #fff;
+  font-family: var(--font-primary, 'Tajawal', sans-serif);
+  font-weight: 700;
+  cursor: pointer;
+}
+.other-bids-strip__btn:hover { background: #0b8bd9; }
+.other-bids-strip__btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
 .proposal-item-card.status-rejected {
   opacity: 0.6;
 }

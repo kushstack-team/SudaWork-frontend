@@ -125,7 +125,8 @@ const Notifications = () => {
     }
     if (activeTab === 'finance') {
       return ['payment_submitted', 'escrow_funded', 'payment_rejected', 'escrow_released', 'withdrawal_requested',
-        'withdrawal_approved', 'withdrawal_rejected', 'withdrawal_completed'].includes(n.type);
+        'withdrawal_approved', 'withdrawal_rejected', 'withdrawal_completed',
+        'subscription_submitted', 'subscription_approved', 'subscription_rejected'].includes(n.type);
     }
     if (activeTab === 'disputes') {
       return ['dispute_opened', 'dispute_resolved', 'review_received'].includes(n.type);
@@ -197,6 +198,12 @@ const Notifications = () => {
         return { icon: <FiDollarSign />, label: 'تحرير دفعة أرباح', theme: 'payment' };
       case 'dispute_opened':
         return { icon: <FiAlertTriangle />, label: 'نزاع أو بلاغ تحكيم', theme: 'dispute' };
+      case 'subscription_submitted':
+        return { icon: <FiStar />, label: 'طلب اشتراك في برنامج المستقل المميز', theme: 'payment' };
+      case 'subscription_approved':
+        return { icon: <FiCheckCircle />, label: 'تفعيل اشتراك المستقل المميز', theme: 'success' };
+      case 'subscription_rejected':
+        return { icon: <FiAlertTriangle />, label: 'رفض طلب الاشتراك', theme: 'dispute' };
       case 'review_received':
         return { icon: <FiStar />, label: 'تقييم ومراجعة جديدة', theme: 'review' };
       default:

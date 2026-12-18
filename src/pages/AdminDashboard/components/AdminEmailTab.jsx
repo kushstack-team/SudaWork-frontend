@@ -15,6 +15,7 @@ import {
   FiChevronLeft,
   FiAlertTriangle,
   FiEdit3,
+  FiClock,
 } from 'react-icons/fi';
 import { api } from '../../../services/api';
 import { formatDate } from '../../../utils/formatters';
@@ -25,20 +26,52 @@ import './AdminEmail.css';
 const PAGE_SIZE = 25;
 const CAMPAIGN_POLL_MS = 4000;
 
-const SEGMENTS = [
-  { id: 'never_posted', label: 'لم ينشروا أي مشروع', summaryKey: 'never_posted', eligibleKey: 'eligible_never_posted' },
-  { id: 'posted', label: 'نشروا مشاريع', summaryKey: 'posted', eligibleKey: 'eligible_posted' },
-  { id: 'all', label: 'كل العملاء', summaryKey: 'total', eligibleKey: 'eligible' },
-];
-
-const SUGGESTED = {
-  subject: '{{name}}، مشروعك القادم يبدأ على سوداوورك',
-  message:
-    'لاحظنا أنك انضممت إلى سوداوورك ولم تنشر مشروعك الأول بعد.\n\n' +
-    'سواء كنت تحتاج تصميم شعار، أو موقعاً إلكترونياً، أو ترجمة، أو أي عمل آخر، يمكنك نشر مشروعك مجاناً خلال دقائق، وستصلك عروض من مستقلين سودانيين محترفين.\n\n' +
-    'أموالك في أمان: يُحفظ المبلغ لدى المنصة ولا يُحوَّل للمستقل إلا بعد موافقتك على العمل.',
-  ctaLabel: 'انشر مشروعك الآن',
-  ctaUrl: '',
+// Everything that differs between client and freelancer campaigns. The two
+// are separate pages with separate histories; the server keeps them apart too.
+const ROLE_CONFIG = {
+  client: {
+    noun: 'عميل',
+    nounPlural: 'العملاء',
+    defaultSegment: 'never_posted',
+    segments: [
+      { id: 'never_posted', label: 'لم ينشروا أي مشروع', summaryKey: 'never_posted', eligibleKey: 'eligible_never_posted', tone: 'is-amber', icon: FiUserX },
+      { id: 'posted', label: 'نشروا مشاريع', summaryKey: 'posted', eligibleKey: 'eligible_posted', tone: 'is-green', icon: FiCheckCircle },
+      { id: 'all', label: 'كل العملاء', summaryKey: 'total', eligibleKey: 'eligible', tone: '', icon: FiUsers },
+    ],
+    suggested: {
+      subject: '{{name}}، مشروعك القادم يبدأ على سوداوورك',
+      message:
+        'لاحظنا أنك انضممت إلى سوداوورك ولم تنشر مشروعك الأول بعد.\n\n' +
+        'سواء كنت تحتاج تصميم شعار، أو موقعاً إلكترونياً، أو ترجمة، أو أي عمل آخر، يمكنك نشر مشروعك مجاناً خلال دقائق، وستصلك عروض من مستقلين سودانيين محترفين.\n\n' +
+        'أموالك في أمان: يُحفظ المبلغ لدى المنصة ولا يُحوَّل للمستقل إلا بعد موافقتك على العمل.',
+      ctaLabel: 'انشر مشروعك الآن',
+    },
+    ctaPlaceholder: 'https://www.sudawork.com/post-project',
+    ctaHelp: 'إذا تركته فارغاً يفتح الزر صفحة نشر مشروع جديد.',
+    activityHeader: 'المشاريع المنشورة',
+  },
+  freelancer: {
+    noun: 'مستقل',
+    nounPlural: 'المستقلين',
+    defaultSegment: 'not_featured',
+    segments: [
+      { id: 'not_featured', label: 'غير مشتركين في التوثيق', summaryKey: 'not_featured', eligibleKey: 'eligible_not_featured', tone: 'is-amber', icon: FiUserX },
+      { id: 'expired', label: 'انتهى اشتراكهم', summaryKey: 'expired', eligibleKey: 'eligible_expired', tone: '', icon: FiClock },
+      { id: 'featured', label: 'مستقلون مميزون', summaryKey: 'featured', eligibleKey: 'eligible_featured', tone: 'is-green', icon: FiCheckCircle },
+      { id: 'all', label: 'كل المستقلين', summaryKey: 'total', eligibleKey: 'eligible', tone: '', icon: FiUsers },
+    ],
+    suggested: {
+      subject: '{{name}}، احصل على العلامة الزرقاء وتميّز عن المنافسين',
+      message:
+        'انضم إلى برنامج المستقل المميز على سوداوورك واحصل على علامة التوثيق الزرقاء بجانب اسمك.\n\n' +
+        'مع الاشتراك تشاهد عروض المستقلين الآخرين وأسعارهم على أي مشروع قبل أن تقدّم، ويظهر عرضك مميزاً وفي أعلى القائمة لدى العميل.\n\n' +
+        'الباقات تبدأ من شهر واحد، ويمكنك الاشتراك في دقائق.',
+      ctaLabel: 'اشترك في برنامج المستقل المميز',
+    },
+    ctaPlaceholder: 'https://www.sudawork.com/featured',
+    ctaHelp: 'إذا تركته فارغاً يفتح الزر صفحة باقات المستقل المميز.',
+    activityHeader: 'النشاط والتوثيق',
+  },
 };
 
 const STATUS_META = {
@@ -53,9 +86,9 @@ const PROBLEM_LABELS = {
   'account inactive': 'الحساب غير نشط',
 };
 
-const audienceLabel = (audience) => {
-  if (audience?.userIds) return `عملاء محددون (${audience.userIds.length})`;
-  return SEGMENTS.find((s) => s.id === audience?.segment)?.label || '—';
+const audienceLabel = (audience, cfg) => {
+  if (audience?.userIds) return `${cfg.nounPlural} محددون (${audience.userIds.length})`;
+  return cfg.segments.find((s) => s.id === audience?.segment)?.label || '—';
 };
 
 const receiveState = (c) => {
@@ -66,11 +99,14 @@ const receiveState = (c) => {
 };
 
 /**
- * Email campaigns to clients: pick the audience (by whether they have posted a
- * project, or by hand), write the message, preview, send a test, then send.
+ * Email campaigns to clients or freelancers (`role`): pick the audience (by
+ * segment, or by hand), write the message, preview, send a test, then send.
  * Sending runs on the server in the background; progress shows below.
+ * The dashboard mounts one instance per role (keyed), so state never mixes.
  */
-export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErrorProp }) {
+export default function AdminEmailTab({ role = 'client', onSuccess: onSuccessProp, onError: onErrorProp }) {
+  const cfg = ROLE_CONFIG[role] || ROLE_CONFIG.client;
+  const SUGGESTED = cfg.suggested;
   // The dashboard recreates these callbacks on every render; a ref keeps the
   // data loaders below stable.
   const callbacks = useRef({ onSuccess: onSuccessProp, onError: onErrorProp });
@@ -81,7 +117,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   const onError = useCallback((msg) => callbacks.current.onError?.(msg), []);
 
   // ---------- Audience ----------
-  const [segment, setSegment] = useState('never_posted');
+  const [segment, setSegment] = useState(cfg.defaultSegment);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -94,7 +130,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   const [subject, setSubject] = useState(SUGGESTED.subject);
   const [message, setMessage] = useState(SUGGESTED.message);
   const [ctaLabel, setCtaLabel] = useState(SUGGESTED.ctaLabel);
-  const [ctaUrl, setCtaUrl] = useState(SUGGESTED.ctaUrl);
+  const [ctaUrl, setCtaUrl] = useState('');
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(''); // preview | test | count | send
   const [confirm, setConfirm] = useState(null); // { count, audience }
@@ -114,14 +150,14 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   const loadAudience = useCallback(async () => {
     setAudienceState((s) => (s === 'ready' ? 'refreshing' : 'loading'));
     try {
-      const data = await api.admin.emailAudience({ segment, search: debouncedSearch || undefined, page, limit: PAGE_SIZE });
+      const data = await api.admin.emailAudience({ role, segment, search: debouncedSearch || undefined, page, limit: PAGE_SIZE });
       setAudience(data);
       setAudienceState('ready');
     } catch (err) {
       setAudienceState('error');
       onError?.(err.message);
     }
-  }, [segment, debouncedSearch, page, onError]);
+  }, [role, segment, debouncedSearch, page, onError]);
 
   useEffect(() => {
     const t = setTimeout(loadAudience, 0);
@@ -130,10 +166,10 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
 
   const loadCampaigns = useCallback(async () => {
     try {
-      const data = await api.admin.emailCampaigns({ limit: 20 });
+      const data = await api.admin.emailCampaigns({ role, limit: 20 });
       setCampaigns(data.items);
     } catch { /* the list keeps its last state */ }
-  }, []);
+  }, [role]);
 
   const hasActive = campaigns.some((c) => c.status === 'SENDING');
   useEffect(() => {
@@ -146,7 +182,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   }, [loadCampaigns, hasActive]);
 
   const summary = audience.summary || {};
-  const activeSegment = SEGMENTS.find((s) => s.id === segment);
+  const activeSegment = cfg.segments.find((s) => s.id === segment) || cfg.segments[0];
   const segmentEligible = summary[activeSegment.eligibleKey] ?? 0;
 
   const toggleOne = (client) => {
@@ -179,6 +215,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   const plannedCount = mode === 'selected' ? selected.size : segmentEligible;
 
   const content = () => ({
+    role,
     subject: subject.trim(),
     message: message.trim(),
     ctaLabel: ctaLabel.trim(),
@@ -220,12 +257,12 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
   // The server gives the exact number; that number must match on send.
   const handleReview = async () => {
     if (contentError) return onError?.(contentError);
-    if (mode === 'selected' && selected.size === 0) return onError?.('اختر عميلاً واحداً على الأقل، أو أرسل إلى كل العملاء في التصنيف.');
+    if (mode === 'selected' && selected.size === 0) return onError?.(`اختر ${cfg.noun}اً واحداً على الأقل، أو أرسل إلى كل ${cfg.nounPlural} في التصنيف.`);
     setBusy('count');
     try {
-      const count = await api.admin.emailAudienceCount(chosenAudience);
+      const count = await api.admin.emailAudienceCount(chosenAudience, role);
       if (count === 0) {
-        onError?.('لا يوجد عميل يمكنه استلام هذه الحملة (ربما ألغوا الاشتراك أو لم يؤكدوا بريدهم).');
+        onError?.(`لا يوجد ${cfg.noun} يمكنه استلام هذه الحملة (ربما ألغوا الاشتراك أو لم يؤكدوا بريدهم).`);
         return;
       }
       setConfirm({ count, audience: chosenAudience });
@@ -244,7 +281,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
       setConfirm(null);
       setSelected(new Map());
       setMode('segment');
-      onSuccess?.(`بدأ إرسال الحملة إلى ${confirm.count.toLocaleString('en-US')} عميل. يمكنك متابعة التقدم في سجل الحملات.`);
+      onSuccess?.(`بدأ إرسال الحملة إلى ${confirm.count.toLocaleString('en-US')} ${cfg.noun}. يمكنك متابعة التقدم في سجل الحملات.`);
       loadCampaigns();
     } catch (err) {
       setConfirm(null);
@@ -281,21 +318,16 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
     <div className="admin-tab-content admin-email">
       {/* Summary */}
       <div className="email-summary">
-        <button type="button" className={`email-stat ${segment === 'all' ? 'is-active' : ''}`} onClick={() => { setSegment('all'); setPage(1); }}>
-          <span className="email-stat__icon"><FiUsers /></span>
-          <span className="email-stat__value">{(summary.total ?? 0).toLocaleString('en-US')}</span>
-          <span className="email-stat__label">كل العملاء</span>
-        </button>
-        <button type="button" className={`email-stat is-amber ${segment === 'never_posted' ? 'is-active' : ''}`} onClick={() => { setSegment('never_posted'); setPage(1); }}>
-          <span className="email-stat__icon"><FiUserX /></span>
-          <span className="email-stat__value">{(summary.never_posted ?? 0).toLocaleString('en-US')}</span>
-          <span className="email-stat__label">لم ينشروا أي مشروع</span>
-        </button>
-        <button type="button" className={`email-stat is-green ${segment === 'posted' ? 'is-active' : ''}`} onClick={() => { setSegment('posted'); setPage(1); }}>
-          <span className="email-stat__icon"><FiCheckCircle /></span>
-          <span className="email-stat__value">{(summary.posted ?? 0).toLocaleString('en-US')}</span>
-          <span className="email-stat__label">نشروا مشاريع</span>
-        </button>
+        {cfg.segments.map((sg) => {
+          const Icon = sg.icon;
+          return (
+            <button key={sg.id} type="button" className={`email-stat ${sg.tone} ${segment === sg.id ? 'is-active' : ''}`} onClick={() => { setSegment(sg.id); setPage(1); }}>
+              <span className="email-stat__icon"><Icon /></span>
+              <span className="email-stat__value">{(summary[sg.summaryKey] ?? 0).toLocaleString('en-US')}</span>
+              <span className="email-stat__label">{sg.label}</span>
+            </button>
+          );
+        })}
         <div className="email-stat is-muted">
           <span className="email-stat__icon"><FiSlash /></span>
           <span className="email-stat__value">{(summary.unsubscribed ?? 0).toLocaleString('en-US')}</span>
@@ -316,8 +348,8 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
         </header>
 
         <div className="email-toolbar">
-          <div className="email-segments" role="tablist" aria-label="تصنيف العملاء">
-            {SEGMENTS.map((s) => (
+          <div className="email-segments" role="tablist" aria-label={`تصنيف ${cfg.nounPlural}`}>
+            {cfg.segments.map((s) => (
               <button
                 key={s.id}
                 type="button"
@@ -338,7 +370,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحث بالاسم أو البريد"
-              aria-label="ابحث عن عميل"
+              aria-label={`ابحث عن ${cfg.noun}`}
             />
           </label>
         </div>
@@ -348,13 +380,13 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
             <input type="radio" name="email-mode" checked={mode === 'segment'} onChange={() => setMode('segment')} />
             <span>
               <strong>كل «{activeSegment.label}»</strong>
-              <small>{segmentEligible.toLocaleString('en-US')} عميل يمكنهم الاستلام</small>
+              <small>{segmentEligible.toLocaleString('en-US')} {cfg.noun} يمكنهم الاستلام</small>
             </span>
           </label>
           <label className={`email-mode__option ${mode === 'selected' ? 'is-active' : ''}`}>
             <input type="radio" name="email-mode" checked={mode === 'selected'} onChange={() => setMode('selected')} />
             <span>
-              <strong>العملاء الذين أحددهم فقط</strong>
+              <strong>{cfg.nounPlural} الذين أحددهم فقط</strong>
               <small>
                 {selected.size.toLocaleString('en-US')} محدد
                 {selected.size > 0 && (
@@ -377,24 +409,24 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
                     checked={allPageSelected}
                     onChange={togglePage}
                     disabled={selectableOnPage.length === 0}
-                    aria-label="تحديد كل عملاء هذه الصفحة"
+                    aria-label={`تحديد كل ${cfg.nounPlural} في هذه الصفحة`}
                   />
                 </th>
-                <th>العميل</th>
-                <th>المشاريع المنشورة</th>
+                <th>{role === 'freelancer' ? 'المستقل' : 'العميل'}</th>
+                <th>{cfg.activityHeader}</th>
                 <th>تاريخ التسجيل</th>
                 <th>البريد</th>
               </tr>
             </thead>
             <tbody>
               {audienceState === 'loading' && (
-                <tr><td colSpan="5" className="empty-table-cell">جارٍ تحميل العملاء...</td></tr>
+                <tr><td colSpan="5" className="empty-table-cell">جارٍ تحميل {cfg.nounPlural}...</td></tr>
               )}
               {audienceState === 'error' && (
-                <tr><td colSpan="5" className="empty-table-cell">تعذر تحميل العملاء. <button type="button" className="email-link-btn" onClick={loadAudience}>إعادة المحاولة</button></td></tr>
+                <tr><td colSpan="5" className="empty-table-cell">تعذر تحميل {cfg.nounPlural}. <button type="button" className="email-link-btn" onClick={loadAudience}>إعادة المحاولة</button></td></tr>
               )}
               {audienceState !== 'loading' && audienceState !== 'error' && audience.items.length === 0 && (
-                <tr><td colSpan="5" className="empty-table-cell">لا يوجد عملاء مطابقون.</td></tr>
+                <tr><td colSpan="5" className="empty-table-cell">لا يوجد {cfg.nounPlural} مطابقون.</td></tr>
               )}
               {audienceState !== 'loading' && audienceState !== 'error' && audience.items.map((c) => {
                 const state = receiveState(c);
@@ -418,16 +450,32 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
                         </div>
                       </div>
                     </td>
-                    <td>
-                      {c.projectsCount === 0 ? (
-                        <span className="email-pill is-amber">لم ينشر بعد</span>
-                      ) : (
-                        <span className="email-pill is-green">
-                          {c.projectsCount === 1 ? 'مشروع واحد' : c.projectsCount === 2 ? 'مشروعان' : `${c.projectsCount} مشاريع`}
-                        </span>
-                      )}
-                      {c.lastProjectAt && <div className="email-sub">آخر مشروع: {formatDate(c.lastProjectAt)}</div>}
-                    </td>
+                    {role === 'freelancer' ? (
+                      <td>
+                        {c.isFeatured ? (
+                          <span className="email-pill is-info">مميز حتى {formatDate(c.featuredUntil)}</span>
+                        ) : c.featuredUntil ? (
+                          <span className="email-pill is-amber">انتهى في {formatDate(c.featuredUntil)}</span>
+                        ) : (
+                          <span className="email-pill is-muted">غير مشترك</span>
+                        )}
+                        <div className="email-sub">
+                          {c.proposalsCount === 0 ? 'لم يقدّم عروضاً' : `${c.proposalsCount.toLocaleString('en-US')} عرض`}
+                          {c.lastProposalAt && ` · آخر عرض: ${formatDate(c.lastProposalAt)}`}
+                        </div>
+                      </td>
+                    ) : (
+                      <td>
+                        {c.projectsCount === 0 ? (
+                          <span className="email-pill is-amber">لم ينشر بعد</span>
+                        ) : (
+                          <span className="email-pill is-green">
+                            {c.projectsCount === 1 ? 'مشروع واحد' : c.projectsCount === 2 ? 'مشروعان' : `${c.projectsCount} مشاريع`}
+                          </span>
+                        )}
+                        {c.lastProjectAt && <div className="email-sub">آخر مشروع: {formatDate(c.lastProjectAt)}</div>}
+                      </td>
+                    )}
                     <td>{formatDate(c.createdAt)}</td>
                     <td><span className={`email-pill is-${state.tone}`}>{state.label}</span></td>
                   </tr>
@@ -438,11 +486,11 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
         </div>
 
         {audience.totalPages > 1 && (
-          <nav className="email-pager" aria-label="صفحات العملاء">
+          <nav className="email-pager" aria-label={`صفحات ${cfg.nounPlural}`}>
             <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
               <FiChevronRight aria-hidden="true" /> السابق
             </button>
-            <span>صفحة {page} من {audience.totalPages} · {audience.total.toLocaleString('en-US')} عميل</span>
+            <span>صفحة {page} من {audience.totalPages} · {audience.total.toLocaleString('en-US')} {cfg.noun}</span>
             <button type="button" onClick={() => setPage((p) => Math.min(audience.totalPages, p + 1))} disabled={page >= audience.totalPages}>
               التالي <FiChevronLeft aria-hidden="true" />
             </button>
@@ -456,7 +504,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
           <span className="email-step">2</span>
           <div>
             <h3 className="section-title">اكتب الرسالة</h3>
-            <p className="section-desc">اكتب بأسلوب بسيط وواضح. يُضاف الترحيب باسم العميل ورابط إلغاء الاشتراك تلقائياً.</p>
+            <p className="section-desc">اكتب بأسلوب بسيط وواضح. يُضاف الترحيب باسم المستلم ورابط إلغاء الاشتراك تلقائياً.</p>
           </div>
           <button type="button" className="email-ghost-btn" onClick={() => { setSubject(SUGGESTED.subject); setMessage(SUGGESTED.message); setCtaLabel(SUGGESTED.ctaLabel); setCtaUrl(''); }}>
             <FiEdit3 aria-hidden="true" /> استخدام النص المقترح
@@ -473,21 +521,21 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
           <label className="email-field">
             <span className="email-field__row">
               <span>نص الرسالة <em>*</em></span>
-              <button type="button" className="email-link-btn" onClick={insertName}>إدراج اسم العميل</button>
+              <button type="button" className="email-link-btn" onClick={insertName}>إدراج اسم المستلم</button>
             </span>
             <textarea rows={8} value={message} maxLength={5000} onChange={(e) => setMessage(e.target.value)} />
-            <small>اترك سطراً فارغاً لبدء فقرة جديدة. ‎{'{{name}}'}‎ يُستبدل باسم العميل الأول. {message.length}/5000</small>
+            <small>اترك سطراً فارغاً لبدء فقرة جديدة. ‎{'{{name}}'}‎ يُستبدل بالاسم الأول للمستلم. {message.length}/5000</small>
           </label>
 
           <div className="email-form__row">
             <label className="email-field">
               <span>نص الزر</span>
-              <input type="text" value={ctaLabel} maxLength={60} onChange={(e) => setCtaLabel(e.target.value)} placeholder="انشر مشروعك الآن" />
+              <input type="text" value={ctaLabel} maxLength={60} onChange={(e) => setCtaLabel(e.target.value)} placeholder={SUGGESTED.ctaLabel} />
             </label>
             <label className="email-field">
               <span>رابط الزر (اختياري)</span>
-              <input type="url" dir="ltr" value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://www.sudawork.com/post-project" />
-              <small>إذا تركته فارغاً يفتح الزر صفحة نشر مشروع جديد.</small>
+              <input type="url" dir="ltr" value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder={cfg.ctaPlaceholder} />
+              <small>{cfg.ctaHelp}</small>
             </label>
           </div>
 
@@ -502,7 +550,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
             </button>
             <button type="button" className="email-primary-btn" onClick={handleReview} disabled={Boolean(busy) || plannedCount === 0}>
               <FiSend aria-hidden="true" />
-              {busy === 'count' ? 'جارٍ التحقق...' : `مراجعة وإرسال إلى ${plannedCount.toLocaleString('en-US')} عميل`}
+              {busy === 'count' ? 'جارٍ التحقق...' : `مراجعة وإرسال إلى ${plannedCount.toLocaleString('en-US')} ${cfg.noun}`}
             </button>
           </div>
         </div>
@@ -532,7 +580,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
                   <div className="email-campaign__top">
                     <div className="email-campaign__title">
                       <strong>{c.subject}</strong>
-                      <span>{audienceLabel(c.audience)} · {formatDate(c.createdAt)}{c.createdByName ? ` · ${c.createdByName}` : ''}</span>
+                      <span>{audienceLabel(c.audience, cfg)} · {formatDate(c.createdAt)}{c.createdByName ? ` · ${c.createdByName}` : ''}</span>
                     </div>
                     <span className={`email-pill is-${meta.tone}`}>{meta.label}</span>
                   </div>
@@ -600,7 +648,7 @@ export default function AdminEmailTab({ onSuccess: onSuccessProp, onError: onErr
         isOpen={Boolean(confirm)}
         title="تأكيد إرسال الحملة"
         message={confirm
-          ? `سيتم إرسال «${subject.trim()}» إلى ${confirm.count.toLocaleString('en-US')} عميل (${audienceLabel(confirm.audience)}). لا يمكن التراجع بعد بدء الإرسال، لكن يمكنك إيقافه. هل تريد المتابعة؟`
+          ? `سيتم إرسال «${subject.trim()}» إلى ${confirm.count.toLocaleString('en-US')} ${cfg.noun} (${audienceLabel(confirm.audience, cfg)}). لا يمكن التراجع بعد بدء الإرسال، لكن يمكنك إيقافه. هل تريد المتابعة؟`
           : ''}
         confirmText="إرسال الحملة"
         cancelText="تراجع"

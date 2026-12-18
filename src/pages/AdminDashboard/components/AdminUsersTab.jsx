@@ -1,6 +1,7 @@
 import { FiSearch, FiUserPlus } from 'react-icons/fi';
 import { formatDate } from '../../../utils/formatters';
 import VerifiedBadge from '../../../components/VerifiedBadge/VerifiedBadge';
+import FeaturedBadge from '../../../components/FeaturedBadge/FeaturedBadge';
 
 const statusLabel = (u) => {
   if (u.status === 'active') return 'نشط';
@@ -103,6 +104,7 @@ export default function AdminUsersTab({
                         {u.fullName ? u.fullName.charAt(0) : 'U'}
                       </div>
                       <span className="user-name-cell">{u.fullName}</span>
+                      {u.isFeatured && <FeaturedBadge size={15} />}
                       {u.isVerified && <VerifiedBadge compact />}
                     </div>
                   </td>

@@ -1157,3 +1157,10 @@
     animation: none;
   }
 }
+
+.wizard-step-content .form-field-hint {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 0.85rem;
+}

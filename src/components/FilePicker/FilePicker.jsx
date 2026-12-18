@@ -4,6 +4,9 @@ import { api } from '../../services/api';
 import './FilePicker.css';
 
 const MAX_BYTES = 50 * 1024 * 1024;
+// Public images (avatar, portfolio) have a smaller server limit.
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const IMAGE_PURPOSES = ['avatar', 'portfolio'];
 const DEFAULT_ACCEPT = '.pdf,.doc,.docx,.zip,.png,.jpg,.jpeg';
 
 let nextKey = 0;
@@ -54,6 +57,9 @@ export default function FilePicker({
     const items = accepted.map((file) => {
       const item = { key: `f${++nextKey}`, name: file.name, progress: 0 };
       if (file.size > MAX_BYTES) return { ...item, status: 'error', error: 'حجم الملف يتجاوز 50 ميجابايت.' };
+      if (IMAGE_PURPOSES.includes(purpose) && file.size > MAX_IMAGE_BYTES) {
+        return { ...item, status: 'error', error: 'حجم الصورة يتجاوز 10 ميجابايت.' };
+      }
       return { ...item, status: 'uploading', file };
     });
     const base = multiple ? files : [];

@@ -1,0 +1,27 @@
+.featured-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #1d9bf0;
+  vertical-align: middle;
+  margin-inline-start: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.featured-badge svg {
+  display: block;
+}
+
+.featured-badge--label {
+  background: #e8f5fe;
+  border: 1px solid #bfe3fc;
+  border-radius: 999px;
+  padding: 3px 8px 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.featured-badge__text {
+  color: #0b6bb3;
+}

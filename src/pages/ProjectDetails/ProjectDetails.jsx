@@ -14,6 +14,8 @@ import { FiFlag } from 'react-icons/fi';
 import { calculateFreelancerNet, calculatePlatformFee } from '../../utils/finance';
 import ConfirmModal from '../../components/common/ConfirmModal/ConfirmModal';
 import defaultAvatar from '../../assets/default-avatar.svg';
+import FeaturedBadge from '../../components/FeaturedBadge/FeaturedBadge';
+import BidsPanel from './BidsPanel';
 import {
   FiClock,
   FiTag,
@@ -55,7 +57,8 @@ const ProjectDetails = () => {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  const { isFeatureAvailable, commissionPercent } = usePlatform();
+  const { isFeatureAvailable, commissionPercent, minProjectBudget } = usePlatform();
+  const featuredProgram = isFeatureAvailable(FEATURES.FEATURED_PROGRAM);
   const canSubmitProposals = isFeatureAvailable(FEATURES.PROPOSALS);
   // Clients can talk to a bidder before deciding.
   const canMessage = isFeatureAvailable(FEATURES.MESSAGING);
@@ -67,6 +70,7 @@ const ProjectDetails = () => {
   const [actionError, setActionError] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
   const [reportSent, setReportSent] = useState(false);
+  const [bidsOpen, setBidsOpen] = useState(false);
 
   // Proposal modal state
   const [isProposalModalOpen, setIsProposalModalOpen] = useState(false);
@@ -202,6 +206,12 @@ const ProjectDetails = () => {
     setIsProposalModalOpen(true);
   };
 
+  // Other freelancers' bids: featured members see them; everyone else is shown the plans.
+  const handleViewBids = () => {
+    if (user?.isFeatured) setBidsOpen(true);
+    else navigate('/featured?from=bids');
+  };
+
   // Submit Proposal
   const handleSubmitProposal = async (e) => {
     e.preventDefault();
@@ -212,6 +222,10 @@ const ProjectDetails = () => {
 
     if (!numBid || numBid <= 0) {
       setProposalError('يرجى إدخال قيمة عرض صالحة بالجنيه السوداني');
+      return;
+    }
+    if (minProjectBudget && numBid < minProjectBudget) {
+      setProposalError(`أقل قيمة مسموح بها للعرض في المنصة هي ${minProjectBudget.toLocaleString('en-US')} ج.س`);
       return;
     }
     if (!numDays || numDays < 1 || numDays > 365) {
@@ -596,6 +610,21 @@ const ProjectDetails = () => {
                     </div>
                   )
                 ) : null}
+
+                {user?.role === 'freelancer' && featuredProgram && project.status === 'Open' && (
+                  <div className="other-bids-strip">
+                    <div className="other-bids-strip__text">
+                      <FeaturedBadge size={20} />
+                      <div>
+                        <strong>اطّلع على العروض الأخرى</strong>
+                        <span>{user.isFeatured ? 'شاهد أسعار ومدد تسليم المستقلين الآخرين على هذا المشروع.' : 'ميزة للمستقلين المميزين: شاهد أسعار المنافسين قبل أن تحدد عرضك.'}</span>
+                      </div>
+                    </div>
+                    <button type="button" className="other-bids-strip__btn" onClick={handleViewBids}>
+                      {user.isFeatured ? 'عرض العروض الأخرى' : 'اشترك لعرض العروض'}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -632,8 +661,11 @@ const ProjectDetails = () => {
                     };
 
                     return (
-                      <div key={prop.id} className={`proposal-item-card status-${prop.status.toLowerCase()}`}>
-                        
+                      <div key={prop.id} className={`proposal-item-card status-${prop.status.toLowerCase()}${prop.freelancerIsFeatured ? ' is-featured' : ''}`}>
+                        {prop.freelancerIsFeatured && (
+                          <span className="featured-proposal-tag"><FeaturedBadge size={14} /> مستقل مميز</span>
+                        )}
+
                         {/* Freelancer Header */}
                         <div className="proposal-fl-header">
                           <div className="fl-user-info">
@@ -642,6 +674,7 @@ const ProjectDetails = () => {
                               <Link to={`/freelancers/${prop.freelancerId}`} className="fl-name-link">
                                 {fl.name}
                               </Link>
+                              {prop.freelancerIsFeatured && <FeaturedBadge size={16} />}
                               <p className="fl-title-text">{fl.title}</p>
                               <div className="fl-rating-row">
                                 <RatingBadge rating={fl.rating} count={fl.reviews} size="sm" />
@@ -726,6 +759,14 @@ const ProjectDetails = () => {
         </div>
       </main>
 
+      {bidsOpen && (
+        <BidsPanel
+          projectId={project.id}
+          onClose={() => setBidsOpen(false)}
+          onUpgrade={() => navigate('/featured?from=bids')}
+        />
+      )}
+
       {/* Proposal Submission Modal */}
       {isProposalModalOpen && (
         <div className="proposal-modal-backdrop" onClick={() => !submittingProposal && setIsProposalModalOpen(false)}>
@@ -774,6 +815,9 @@ const ProjectDetails = () => {
                     value={bidAmount}
                     onChange={setBidAmount}
                   />
+                  {minProjectBudget && (
+                    <span className="field-hint">الحد الأدنى للعروض في المنصة: {minProjectBudget.toLocaleString('en-US')} ج.س</span>
+                  )}
                 </div>
 
                 <div className="form-group">

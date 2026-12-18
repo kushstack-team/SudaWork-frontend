@@ -69,6 +69,9 @@ export const PlatformProvider = ({ children }) => {
     reload,
     isFeatureAvailable,
     commissionPercent: Number(settings?.commission_percentage ?? 10),
+    // Lowest project budget / bid in SDG at today's exchange rate (the admins
+    // set it in USD). Null until a rate is set: no minimum applies then.
+    minProjectBudget: settings?.pricing?.minProjectBudget ? Number(settings.pricing.minProjectBudget) : null,
     googleClientId: settings?.auth?.googleClientId || import.meta.env.VITE_GOOGLE_CLIENT_ID || null,
   };
 

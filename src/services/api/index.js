@@ -89,6 +89,33 @@ export const projectsApi = {
   close: async (id) => m.mapProject(await post(`/projects/${id}/close`)),
   mine: async () => (await get('/clients/me/projects')).map(m.mapProject),
   proposals: async (id) => (await get(`/projects/${id}/proposals`)).map(m.mapProposal),
+  // Every bid on a project, for featured freelancers (403 FEATURED_REQUIRED otherwise).
+  bids: async (id) => {
+    const data = await get(`/projects/${id}/bids`);
+    return { summary: data.summary, bids: data.bids.map(m.mapBid) };
+  },
+};
+
+// Featured-freelancer program (paid verification).
+export const featuredApi = {
+  // { purchasable, plans }: prices are in SDG at today's rate.
+  plans: async () => {
+    const data = await get('/featured/plans');
+    return { purchasable: Boolean(data.purchasable), plans: data.plans.map(m.mapPlan) };
+  },
+  // { isFeatured, featuredUntil, pending, history }
+  me: async () => {
+    const data = await get('/featured/me');
+    return {
+      isFeatured: Boolean(data.is_featured),
+      featuredUntil: data.featured_until || null,
+      pending: m.mapSubscription(data.pending),
+      history: (data.history || []).map(m.mapSubscription),
+    };
+  },
+  subscribe: async ({ planId, paymentMethod, transactionReference, proofFileId }) =>
+    m.mapSubscription(await post('/featured/subscriptions', { planId, paymentMethod, transactionReference, proofFileId })),
+  cancel: (id) => post(`/featured/subscriptions/${id}/cancel`),
 };
 
 export const proposalsApi = {
@@ -228,11 +255,14 @@ export const adminApi = {
   supportUnreadCount: async (opts) => (await get('/admin/conversations/unread-count', undefined, opts)).count,
   startSupportConversation: async (userId) => m.mapConversation(await post('/admin/conversations', { userId })),
   // Email campaigns.
+  // `role` ('client' default, or 'freelancer') picks the audience; campaigns
+  // for each role are kept apart.
   emailAudience: async (params) => {
     const data = await get('/admin/email/audience', params);
-    return { ...m.mapPage(data, m.mapAudienceClient), summary: data.summary || {} };
+    const mapper = params?.role === 'freelancer' ? m.mapAudienceFreelancer : m.mapAudienceClient;
+    return { ...m.mapPage(data, mapper), summary: data.summary || {} };
   },
-  emailAudienceCount: async (audience) => (await post('/admin/email/audience/count', { audience })).count,
+  emailAudienceCount: async (audience, role) => (await post('/admin/email/audience/count', { audience, role })).count,
   emailPreview: (content) => post('/admin/email/preview', content),
   emailTest: (content) => post('/admin/email/test', content),
   emailCampaigns: async (params) => m.mapPage(await get('/admin/email/campaigns', params), m.mapCampaign),
@@ -259,6 +289,27 @@ export const adminApi = {
   features: () => get('/admin/features'),
   updateFeature: (id, changes) => patch(`/admin/features/${id}`, changes),
   auditLogs: (params) => get('/admin/audit-logs', params),
+  // Exchange rate (SDG per USD) and the minimum project budget in USD.
+  pricing: () => get('/admin/pricing'),
+  savePricing: ({ usdRate, minProjectBudgetUsd }) => put('/admin/pricing', { usdRate, minProjectBudgetUsd }),
+  // Featured program: plans (prices in USD) and subscription requests.
+  featuredPlans: async () => (await get('/admin/featured/plans')).map(m.mapPlan),
+  createFeaturedPlan: async (data) => (await post('/admin/featured/plans', data)).map(m.mapPlan),
+  updateFeaturedPlan: async (id, data) => (await patch(`/admin/featured/plans/${id}`, data)).map(m.mapPlan),
+  deleteFeaturedPlan: async (id) => (await del(`/admin/featured/plans/${id}`)).map(m.mapPlan),
+  featuredSubscriptions: async (params) => {
+    const data = await get('/admin/featured/subscriptions', params);
+    return { ...m.mapPage(data, m.mapSubscription), pendingCount: Number(data.pendingCount || 0) };
+  },
+  approveSubscription: (id) => post(`/admin/featured/subscriptions/${id}/approve`),
+  rejectSubscription: (id, reason) => post(`/admin/featured/subscriptions/${id}/reject`, { reason }),
+  revokeSubscription: (id, reason) => post(`/admin/featured/subscriptions/${id}/revoke`, { reason }),
+  // Read-only view of client ↔ freelancer conversations (every read is audited).
+  monitorConversations: async (params) => m.mapPage(await get('/admin/monitor/conversations', params), m.mapMonitoredConversation),
+  monitorMessages: async (id, { before, limit } = {}) => {
+    const data = await get(`/admin/monitor/conversations/${id}/messages`, { before, limit });
+    return { messages: data.messages.map(m.mapMessage), hasMore: data.hasMore };
+  },
 };
 
 // Campaign email preferences and the public unsubscribe links.
@@ -278,6 +329,7 @@ export const api = {
   portfolio: portfolioApi,
   projects: projectsApi,
   proposals: proposalsApi,
+  featured: featuredApi,
   contracts: contractsApi,
   payments: paymentsApi,
   withdrawals: withdrawalsApi,

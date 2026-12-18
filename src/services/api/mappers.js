@@ -62,6 +62,10 @@ export const mapUser = (u) => u && ({
   isActive: u.is_active !== false,
   // Trust mark granted by the admins (not email verification).
   isVerified: Boolean(u.is_verified ?? u.isVerified),
+  // Paid featured-freelancer program (blue badge); the end date is only sent
+  // to the freelancer themselves and to admins.
+  isFeatured: Boolean(u.is_featured ?? u.isFeatured ?? (u.featured_until && new Date(u.featured_until) > new Date())),
+  featuredUntil: u.featured_until || u.featuredUntil || null,
   // Why an inactive account is inactive: SELF, ADMIN or DELETED.
   deactivationType: u.deactivation_type || null,
   isDeleted: Boolean(u.deleted_at),
@@ -111,6 +115,7 @@ export const mapFreelancer = (row, extra = {}) => {
     fullName: row.full_name,
     photo: resolveFileUrl(row.avatar_url),
     isVerified: Boolean(row.is_verified),
+    isFeatured: Boolean(row.is_featured),
     // Main specialty (platform category).
     categoryId: row.category_id || '',
     categoryName: row.category_name || '',
@@ -138,7 +143,7 @@ export const mapPublicProfile = (data) => {
     return {
       user,
       profile: mapFreelancer(
-        { ...(data.profile || {}), user_id: data.user.id, full_name: data.user.full_name, avatar_url: data.user.avatar_url, is_verified: data.user.is_verified },
+        { ...(data.profile || {}), user_id: data.user.id, full_name: data.user.full_name, avatar_url: data.user.avatar_url, is_verified: data.user.is_verified, is_featured: data.user.is_featured },
         { skills: data.skills, portfolio: data.portfolio, completedProjects: data.stats?.completed_contracts, joinedAt: data.user.created_at }
       ),
     };
@@ -216,6 +221,7 @@ export const mapProposal = (p) => p && ({
   freelancerTitle: p.freelancer_title || '',
   freelancerRating: num(p.freelancer_rating) || 0,
   freelancerReviews: Number(p.freelancer_review_count || 0),
+  freelancerIsFeatured: Boolean(p.freelancer_is_featured),
   projectTitle: p.project_title || '',
   projectStatus: label(PROJECT_STATUS, p.project_status),
   projectBudget: num(p.project_budget),
@@ -449,12 +455,99 @@ export const mapAudienceClient = (c) => ({
   canReceive: Boolean(c.can_receive),
 });
 
+// A freelancer in the email-campaign audience.
+export const mapAudienceFreelancer = (f) => ({
+  ...mapAudienceClient(f),
+  title: f.title || '',
+  isFeatured: Boolean(f.is_featured),
+  featuredUntil: f.featured_until || null,
+  proposalsCount: Number(f.proposals_count || 0),
+  lastProposalAt: f.last_proposal_at || null,
+});
+
+// A bid in the featured freelancers' "other bids" view (no cover letters).
+export const mapBid = (b) => ({
+  id: b.id,
+  freelancerId: b.freelancer_id,
+  bidAmount: num(b.bid_amount),
+  deliveryTime: Number(b.delivery_days),
+  status: label(PROPOSAL_STATUS, b.status),
+  rawStatus: b.status,
+  createdAt: b.created_at,
+  freelancerName: b.freelancer_name || '',
+  freelancerPhoto: resolveFileUrl(b.freelancer_avatar_url),
+  freelancerTitle: b.freelancer_title || '',
+  freelancerRating: num(b.freelancer_rating) || 0,
+  freelancerReviews: Number(b.freelancer_review_count || 0),
+  isFeatured: Boolean(b.freelancer_is_featured),
+  isMine: Boolean(b.is_mine),
+});
+
+// A featured-program plan. Users get SDG prices only; admins also get USD.
+export const mapPlan = (p) => ({
+  id: p.id,
+  name: p.name,
+  durationMonths: Number(p.duration_months),
+  price: num(p.price),
+  monthlyPrice: num(p.monthly_price),
+  priceUsd: p.price_usd !== undefined ? num(p.price_usd) : null,
+  benefits: p.benefits || [],
+  isHighlighted: Boolean(p.is_highlighted),
+  isActive: p.is_active !== false,
+  sortOrder: Number(p.sort_order || 0),
+  subscriptionsCount: Number(p.subscriptions_count || 0),
+});
+
+export const mapSubscription = (s) => s && ({
+  id: s.id,
+  freelancerId: s.freelancer_id,
+  freelancerName: s.freelancer_name || '',
+  freelancerEmail: s.freelancer_email || '',
+  freelancerAvatar: resolveFileUrl(s.freelancer_avatar_url),
+  freelancerFeaturedUntil: s.featured_until || null,
+  planId: s.plan_id,
+  planName: s.plan_name,
+  durationMonths: Number(s.duration_months),
+  amount: num(s.amount),
+  priceUsd: s.price_usd !== undefined ? num(s.price_usd) : null,
+  exchangeRate: s.exchange_rate !== undefined ? num(s.exchange_rate) : null,
+  paymentMethod: s.payment_method || '',
+  transactionReference: s.transaction_reference || '',
+  proof: s.proof ? mapFile(s.proof) : null,
+  status: s.status,
+  reviewNote: s.review_note || '',
+  reviewedByName: s.reviewed_by_name || '',
+  reviewedAt: s.reviewed_at,
+  startsAt: s.starts_at,
+  endsAt: s.ends_at,
+  createdAt: s.created_at,
+});
+
+// Admin view of a client ↔ freelancer conversation.
+export const mapMonitoredConversation = (c) => {
+  const person = (p) => p && ({ id: p.id, fullName: p.full_name || '', role: p.role, avatar: resolveFileUrl(p.avatar_url), email: p.email || '' });
+  return {
+    id: c.id,
+    participant1: person(c.participant1),
+    participant2: person(c.participant2),
+    projectId: c.project_id || null,
+    projectTitle: c.project_title || '',
+    messagesCount: Number(c.messages_count || 0),
+    lastMessage: c.last_message?.message || '',
+    lastSenderId: c.last_message?.sender_id || null,
+    contractStatus: c.contract_status || null,
+    lastActivityAt: c.last_activity_at || c.updated_at,
+    createdAt: c.created_at,
+  };
+};
+
 export const mapCampaign = (c) => c && ({
   id: c.id,
   subject: c.subject || '',
   message: c.message || '',
   ctaLabel: c.cta_label || '',
   ctaUrl: c.cta_url || '',
+  audienceRole: c.audience_role || 'client',
   audience: c.audience || {},
   status: c.status,
   statusReason: c.status_reason || '',

@@ -14,6 +14,8 @@ const BY_CODE = {
   INVALID_STATE: 'لا يمكن تنفيذ هذا الإجراء في الحالة الحالية.',
   RATE_LIMITED: 'محاولات كثيرة جداً. يرجى الانتظار قليلاً ثم المحاولة مجدداً.',
   FILE_TOO_LARGE: 'حجم الملف يتجاوز الحد المسموح (50 ميجابايت).',
+  IMAGE_TOO_LARGE: 'حجم الصورة يتجاوز الحد المسموح (10 ميجابايت).',
+  SERVER_BUSY: 'الخادم مشغول حالياً. يرجى المحاولة مرة أخرى بعد لحظات.',
   UPLOAD_ERROR: 'تعذر رفع الملف. يرجى المحاولة مرة أخرى.',
   EMAIL_IN_USE: 'هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول.',
   ACCOUNT_SUSPENDED: 'تم تعليق هذا الحساب. يرجى التواصل مع إدارة المنصة.',
@@ -26,6 +28,8 @@ const BY_CODE = {
   GOOGLE_ALREADY_LINKED: 'حساب قوقل هذا مرتبط بحساب آخر.',
   REGISTRATION_EXPIRED: 'انتهت مهلة إكمال التسجيل. يرجى المتابعة مع قوقل مرة أخرى.',
   INVALID_RESET_TOKEN: 'رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً.',
+  FEATURED_REQUIRED: 'عرض العروض الأخرى ميزة خاصة بالمستقلين المميزين.',
+  SUBSCRIPTION_PENDING: 'لديك طلب اشتراك بانتظار مراجعة الإدارة.',
   AUDIENCE_CHANGED: 'تغيّر عدد المستلمين منذ المراجعة. راجع الحملة وأكّد مرة أخرى.',
   DUPLICATE_PROPOSAL: 'لقد قدمت عرضاً على هذا المشروع بالفعل.',
   DUPLICATE_REVIEW: 'لقد قمت بتقييم هذا العقد بالفعل.',
@@ -93,6 +97,15 @@ const BY_MESSAGE = {
   'You are not a participant in this conversation': 'ليست لديك صلاحية لهذه المحادثة.',
   // Email campaigns
   'No client in this audience can receive emails.': 'لا يوجد عميل في هذه الفئة يمكنه استلام الرسائل.',
+  'No freelancer in this audience can receive emails.': 'لا يوجد مستقل في هذه الفئة يمكنه استلام الرسائل.',
+  // Featured program
+  'This plan is no longer available': 'هذه الباقة لم تعد متاحة.',
+  'Plan not found': 'الباقة غير موجودة.',
+  'Subscriptions are not available yet. Please try again later.': 'الاشتراك غير متاح حالياً. يرجى المحاولة لاحقاً.',
+  'Only a request awaiting review can be cancelled': 'يمكن إلغاء الطلبات التي بانتظار المراجعة فقط.',
+  'This request is not awaiting review': 'هذا الطلب لم يعد بانتظار المراجعة.',
+  'Only an approved subscription can be revoked': 'يمكن إلغاء الاشتراكات المعتمدة فقط.',
+  'You cannot view the bids on this project': 'لا يمكنك عرض العروض على هذا المشروع.',
   'Email sending is not configured on the server (RESEND_API_KEY / EMAIL_FROM).': 'خدمة إرسال البريد غير مهيأة على الخادم.',
   'The email provider did not accept the test email. Check the sender domain in Resend.':
     'رفضت خدمة البريد الرسالة التجريبية. تحقق من توثيق نطاق المرسل في Resend.',
@@ -105,6 +118,9 @@ const BY_MESSAGE = {
 
 export const translateError = (code, message, status) => {
   if (message && BY_MESSAGE[message]) return BY_MESSAGE[message];
+  // Below the platform minimum (set by the admins in USD, shown in SDG).
+  const minimum = message && message.match(/^The amount must be at least ([\d,]+) SDG/);
+  if (minimum) return `المبلغ أقل من الحد الأدنى المسموح به في المنصة (${minimum[1]} ج.س).`;
   if (message && message.startsWith('The requested amount exceeds your available balance')) {
     return 'المبلغ المطلوب يتجاوز رصيدك المتاح للسحب.';
   }

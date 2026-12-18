@@ -1,0 +1,87 @@
+.bids-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-start; /* RTL: the panel slides in from the right */
+}
+.bids-panel {
+  width: min(520px, 100%);
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(15, 23, 42, 0.2);
+  animation: bids-panel-in 0.2s ease-out;
+}
+@keyframes bids-panel-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bids-panel { animation: none; } }
+
+.bids-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.bids-panel__head h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.bids-panel__head button { background: none; border: 0; font-size: 1.25rem; cursor: pointer; color: #64748b; display: inline-flex; padding: 4px; border-radius: 8px; }
+.bids-panel__head button:focus-visible { outline: 2px solid #93c5fd; }
+.bids-panel__perk { display: inline-flex; align-items: center; gap: 2px; color: #0b6bb3; font-size: 0.82rem; font-weight: 700; }
+.bids-panel__perk .featured-badge { margin: 0; }
+.bids-panel__body { flex: 1; overflow: auto; padding: 18px 22px 24px; }
+
+.bids-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.bids-summary > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.bids-summary svg { grid-row: span 2; color: #0b6bb3; font-size: 1.15rem; }
+.bids-summary span { color: #64748b; font-size: 0.8rem; }
+.bids-summary strong { font-size: 0.98rem; }
+
+.bids-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bid-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.bid-row--featured {
+  border-color: #bfe3fc;
+  background: linear-gradient(90deg, #fff 0%, #f3faff 100%);
+  box-shadow: inset 3px 0 0 #1d9bf0;
+}
+.bid-row--mine { outline: 2px solid #1d9bf0; outline-offset: -2px; }
+.bid-row__avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.bid-row__who { display: grid; gap: 2px; min-width: 0; }
+.bid-row__name { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; flex-wrap: wrap; }
+.bid-row__name a { color: inherit; text-decoration: none; }
+.bid-row__name a:hover { text-decoration: underline; }
+.bid-row__title { color: #64748b; font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bid-row__mine { margin-inline-start: 6px; background: #1d9bf0; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; }
+.bid-row__terms { display: grid; justify-items: end; gap: 2px; text-align: end; }
+.bid-row__terms strong { font-size: 1rem; color: #0f172a; white-space: nowrap; }
+.bid-row__terms span { color: #64748b; font-size: 0.82rem; }
+.bid-row__status { font-weight: 700; }
+
+.bids-panel__empty { text-align: center; color: #64748b; padding: 24px 0; }
+.bids-panel__note { margin: 16px 0 0; color: #94a3b8; font-size: 0.8rem; text-align: center; }
+.bids-panel__upgrade { text-align: center; padding: 32px 8px; color: #334155; }
+.bids-panel__upgrade-btn { border: 0; border-radius: 12px; padding: 10px 20px; background: #1d9bf0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
