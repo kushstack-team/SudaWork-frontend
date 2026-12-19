@@ -135,8 +135,10 @@ const FreelancerProfile = () => {
 
               <div className="profile-identity-info">
                 <div className="identity-title-row">
-                  <h1 className="freelancer-name">{displayName}</h1>
-                  {profile?.isFeatured && <FeaturedBadge size={22} />}
+                  <h1 className="freelancer-name">
+                    <span>{displayName}</span>
+                    {profile?.isFeatured && <FeaturedBadge size={22} className="freelancer-name__badge" />}
+                  </h1>
                   {profile?.isVerified && <VerifiedBadge />}
                 </div>
 
