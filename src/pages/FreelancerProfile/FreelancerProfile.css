@@ -98,7 +98,7 @@
    is raised in em, so it follows the name's size on every screen. */
 .freelancer-name__badge {
   position: relative;
-  top: -0.2em;
+  top: -0.1em;
   margin: 0;
 }
 
