@@ -68,6 +68,7 @@ const ResetPassword = () => {
     try {
       await api.auth.resetPassword(token, password);
       setIsSuccess(true);
+      window.scrollTo(0, 0);
     } catch (err) {
       setErrors({ general: err.message });
     } finally {

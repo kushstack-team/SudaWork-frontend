@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import './AdminDashboard.css';
 import { useAuth } from '../../context/auth';
@@ -99,6 +99,14 @@ const AdminDashboard = () => {
   const requestedTab = TAB_ALIASES[searchParams.get('tab')] || searchParams.get('tab');
   const activeTab = TABS.includes(requestedTab) ? requestedTab : 'overview';
   const setActiveTab = (tab) => setSearchParams(tab === 'overview' ? {} : { tab });
+
+  const prevTabRef = useRef(activeTab);
+  // Start each admin section at the top of the page (same-tab filters leave scroll untouched).
+  useLayoutEffect(() => {
+    if (prevTabRef.current === activeTab) return;
+    prevTabRef.current = activeTab;
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Section filters live in the URL (?tab=users&role=freelancer), so the
   // overview cards, links and the back button all land on the same view.

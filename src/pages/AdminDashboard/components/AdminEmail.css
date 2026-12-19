@@ -73,6 +73,7 @@ button.email-stat:hover {
 /* ---------- Cards ---------- */
 .email-card {
   margin: 0;
+  scroll-margin-top: 84px;
 }
 
 .email-card__head {

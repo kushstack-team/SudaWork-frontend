@@ -29,6 +29,11 @@ const ACTION_TEXT = {
 };
 
 export default function AdminAuditTab({ logs, total, page, totalPages, onPageChange }) {
+  const goToPage = (next) => {
+    onPageChange(next);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <div className="admin-tab-content">
       <div className="admin-card-section">
@@ -74,9 +79,9 @@ export default function AdminAuditTab({ logs, total, page, totalPages, onPageCha
 
         {totalPages > 1 && (
           <div className="table-action-btns" style={{ justifyContent: 'center', marginTop: 16 }}>
-            <button type="button" className="btn-approve" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>السابق</button>
+            <button type="button" className="btn-approve" disabled={page <= 1} onClick={() => goToPage(page - 1)}>السابق</button>
             <span>صفحة {page} من {totalPages}</span>
-            <button type="button" className="btn-approve" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>التالي</button>
+            <button type="button" className="btn-approve" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>التالي</button>
           </div>
         )}
       </div>

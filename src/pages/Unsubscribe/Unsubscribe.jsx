@@ -47,6 +47,7 @@ export default function Unsubscribe() {
       const data = subscribe ? await api.email.resubscribe(token) : await api.email.unsubscribe(token);
       setInfo(data);
       setDone(subscribe ? 'resubscribed' : 'unsubscribed');
+      window.scrollTo(0, 0);
     } catch {
       setState('error');
     } finally {

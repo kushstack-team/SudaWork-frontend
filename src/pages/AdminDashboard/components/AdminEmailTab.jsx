@@ -117,6 +117,7 @@ export default function AdminEmailTab({ role = 'client', onSuccess: onSuccessPro
   const onError = useCallback((msg) => callbacks.current.onError?.(msg), []);
 
   // ---------- Audience ----------
+  const audienceRef = useRef(null);
   const [segment, setSegment] = useState(cfg.defaultSegment);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -312,6 +313,11 @@ export default function AdminEmailTab({ role = 'client', onSuccess: onSuccessPro
     }
   };
 
+  const goToPage = (next) => {
+    setPage(next);
+    audienceRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
+
   const insertName = () => setMessage((m) => `${m}${m.endsWith(' ') || !m ? '' : ' '}{{name}}`);
 
   return (
@@ -336,7 +342,7 @@ export default function AdminEmailTab({ role = 'client', onSuccess: onSuccessPro
       </div>
 
       {/* Step 1: audience */}
-      <section className="admin-card-section email-card">
+      <section ref={audienceRef} className="admin-card-section email-card">
         <header className="email-card__head">
           <span className="email-step">1</span>
           <div>
@@ -487,11 +493,11 @@ export default function AdminEmailTab({ role = 'client', onSuccess: onSuccessPro
 
         {audience.totalPages > 1 && (
           <nav className="email-pager" aria-label={`صفحات ${cfg.nounPlural}`}>
-            <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
+            <button type="button" onClick={() => goToPage(Math.max(1, page - 1))} disabled={page <= 1}>
               <FiChevronRight aria-hidden="true" /> السابق
             </button>
             <span>صفحة {page} من {audience.totalPages} · {audience.total.toLocaleString('en-US')} {cfg.noun}</span>
-            <button type="button" onClick={() => setPage((p) => Math.min(audience.totalPages, p + 1))} disabled={page >= audience.totalPages}>
+            <button type="button" onClick={() => goToPage(Math.min(audience.totalPages, page + 1))} disabled={page >= audience.totalPages}>
               التالي <FiChevronLeft aria-hidden="true" />
             </button>
           </nav>

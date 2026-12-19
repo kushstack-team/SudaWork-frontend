@@ -24,6 +24,7 @@ const ForgotPassword = () => {
     try {
       await api.auth.forgotPassword(email.trim());
       setIsSubmitted(true);
+      window.scrollTo(0, 0);
     } catch (err) {
       setError(err.message);
     } finally {

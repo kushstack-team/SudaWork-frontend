@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import './PostProject.css';
 import Navbar from '../../components/Navbar';
@@ -104,6 +104,16 @@ const PostProject = () => {
   const [attachments, setAttachments] = useState([]);
 
   const [errors, setErrors] = useState({});
+
+  const prevStepRef = useRef(step);
+
+  // Start each wizard step at the top of the page (only on actual step changes,
+  // leaving initial load and browser back/forward restoration to ScrollToTop).
+  useLayoutEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    window.scrollTo(0, 0);
+  }, [step]);
 
   // Auto-save draft on changes for guests
   useEffect(() => {

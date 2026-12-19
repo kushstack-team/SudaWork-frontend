@@ -213,13 +213,24 @@ export default function AdminFeaturedTab({ onSuccess: onSuccessProp, onError: on
     }
   };
 
+  const switchView = (next) => {
+    if (next === view) return;
+    setView(next);
+    window.scrollTo(0, 0);
+  };
+
+  const goToPage = (next) => {
+    setPage(next);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <div className="admin-tab-content">
       <div className="af-switch" role="tablist" aria-label="أقسام برنامج المستقل المميز">
-        <button type="button" role="tab" aria-selected={view === 'requests'} className={view === 'requests' ? 'is-active' : ''} onClick={() => setView('requests')}>
+        <button type="button" role="tab" aria-selected={view === 'requests'} className={view === 'requests' ? 'is-active' : ''} onClick={() => switchView('requests')}>
           طلبات الاشتراك {requests.pendingCount > 0 && <span className="af-count">{requests.pendingCount}</span>}
         </button>
-        <button type="button" role="tab" aria-selected={view === 'plans'} className={view === 'plans' ? 'is-active' : ''} onClick={() => setView('plans')}>
+        <button type="button" role="tab" aria-selected={view === 'plans'} className={view === 'plans' ? 'is-active' : ''} onClick={() => switchView('plans')}>
           الباقات والمزايا
         </button>
       </div>
@@ -330,9 +341,9 @@ export default function AdminFeaturedTab({ onSuccess: onSuccessProp, onError: on
 
           {requests.totalPages > 1 && (
             <nav className="af-pager" aria-label="صفحات الطلبات">
-              <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>السابق</button>
+              <button type="button" onClick={() => goToPage(Math.max(1, page - 1))} disabled={page <= 1}>السابق</button>
               <span>صفحة {page} من {requests.totalPages}</span>
-              <button type="button" onClick={() => setPage((p) => Math.min(requests.totalPages, p + 1))} disabled={page >= requests.totalPages}>التالي</button>
+              <button type="button" onClick={() => goToPage(Math.min(requests.totalPages, page + 1))} disabled={page >= requests.totalPages}>التالي</button>
             </nav>
           )}
         </section>
