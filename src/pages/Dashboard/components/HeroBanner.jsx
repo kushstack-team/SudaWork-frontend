@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiPlusCircle, FiUsers, FiSearch, FiCheckCircle } from 'react-icons/fi';
+import { FiPlusCircle, FiUsers, FiSearch } from 'react-icons/fi';
 import './HeroBanner.css';
 
 const HeroBanner = ({ userName = 'طارق' }) => {
@@ -21,8 +21,7 @@ const HeroBanner = ({ userName = 'طارق' }) => {
       <div className="hero-banner-card">
         <div className="hero-banner-content">
           <div className="hero-client-badge">
-            <FiCheckCircle className="badge-check-icon" />
-            <span>حساب صاحب عمل معتمد</span>
+            <span>صاحب عمل</span>
           </div>
 
           <h1 className="hero-banner-title">
