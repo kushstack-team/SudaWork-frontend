@@ -262,21 +262,90 @@
   font: inherit;
 }
 .featured-field input[type='text']:focus { outline: 2px solid var(--fp-blue); border-color: transparent; }
-.featured-methods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.featured-method {
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  padding: 7px 14px;
-  cursor: pointer;
-  font-weight: 600 !important;
-  font-size: 0.9rem !important;
+/* Payment method: selectable cards with a radio indicator. Scoped with two
+   classes so the generic `.featured-field label` rule can't flatten them. */
+.featured-field .pay-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
 }
-.featured-method input { position: absolute; opacity: 0; pointer-events: none; }
-.featured-method.is-selected { border-color: var(--fp-blue); background: var(--fp-blue-soft); color: var(--fp-blue-dark); }
-.featured-method:focus-within { outline: 2px solid #93c5fd; }
-.featured-modal__actions { display: flex; gap: 10px; align-items: center; }
-.featured-modal__actions .featured-plan__cta { flex: 1; background: var(--fp-blue); }
-.featured-modal__actions .featured-link-btn { color: var(--fp-muted); }
+.featured-field .pay-method {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--fp-line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 400;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.featured-field .pay-method:hover { border-color: #94a3b8; }
+.featured-field .pay-method input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.pay-method__dot {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pay-method__text { display: grid; gap: 2px; min-width: 0; }
+.pay-method__text strong { font-size: 0.95rem; font-weight: 700; color: var(--fp-ink); }
+.pay-method__text small { font-size: 0.78rem; color: var(--fp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.featured-field .pay-method.is-selected {
+  border-color: var(--fp-blue);
+  background: var(--fp-blue-soft);
+  box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.12);
+}
+.pay-method.is-selected .pay-method__dot { border-color: var(--fp-blue); box-shadow: inset 0 0 0 4px #fff; background: var(--fp-blue); }
+.pay-method.is-selected .pay-method__text strong { color: var(--fp-blue-dark); }
+.featured-field .pay-method:focus-within { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+/* Dialog actions: secondary on the start side, primary filling the rest. */
+.featured-modal__actions {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--fp-line);
+  margin-top: 4px;
+  padding-top: 16px;
+}
+.modal-btn {
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.modal-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.modal-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.modal-btn--primary {
+  flex: 1;
+  border: 0;
+  background: var(--fp-blue);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(29, 155, 240, 0.28);
+}
+.modal-btn--primary:hover:not(:disabled) { background: #0b8bd9; }
+.modal-btn--ghost {
+  border: 1.5px solid var(--fp-line);
+  background: #fff;
+  color: #334155;
+}
+.modal-btn--ghost:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+
+@media (max-width: 420px) {
+  .featured-field .pay-methods { grid-template-columns: 1fr; }
+  .featured-modal__actions { flex-direction: column-reverse; }
+  .modal-btn { width: 100%; }
+}
 
 .featured-guest-cta { text-align: center; margin: 0 0 40px; color: var(--fp-muted); }
 

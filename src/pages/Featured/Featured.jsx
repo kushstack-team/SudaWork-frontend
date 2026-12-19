@@ -17,7 +17,12 @@ import { formatDate, paymentMethodLabel } from '../../utils/formatters';
 import './Featured.css';
 
 const sdg = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.س`;
-const METHODS = ['Bankak', 'Bank Transfer', 'Zain Cash', 'MTN Cash'];
+const METHODS = [
+  { id: 'Bankak', name: 'بنكك', hint: 'تطبيق بنك الخرطوم' },
+  { id: 'Bank Transfer', name: 'تحويل بنكي', hint: 'من أي بنك سوداني' },
+  { id: 'Zain Cash', name: 'زين كاش', hint: 'محفظة زين' },
+  { id: 'MTN Cash', name: 'MTN كاش', hint: 'محفظة MTN' },
+];
 const STATUS = {
   PENDING: { text: 'بانتظار المراجعة', tone: 'pending' },
   APPROVED: { text: 'مفعّل', tone: 'ok' },
@@ -295,11 +300,15 @@ export default function Featured() {
 
               <fieldset className="featured-field">
                 <legend>طريقة التحويل</legend>
-                <div className="featured-methods">
+                <div className="pay-methods">
                   {METHODS.map((m) => (
-                    <label key={m} className={`featured-method${method === m ? ' is-selected' : ''}`}>
-                      <input type="radio" name="featured-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
-                      {paymentMethodLabel(m)}
+                    <label key={m.id} className={`pay-method${method === m.id ? ' is-selected' : ''}`}>
+                      <input type="radio" name="featured-method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
+                      <span className="pay-method__dot" aria-hidden="true" />
+                      <span className="pay-method__text">
+                        <strong>{m.name}</strong>
+                        <small>{m.hint}</small>
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -316,10 +325,10 @@ export default function Featured() {
               </div>
 
               <div className="featured-modal__actions">
-                <button type="submit" className="featured-plan__cta" disabled={submitting || proof.some((f) => f.status === 'uploading')}>
+                <button type="button" className="modal-btn modal-btn--ghost" onClick={() => setCheckoutPlan(null)} disabled={submitting}>إلغاء</button>
+                <button type="submit" className="modal-btn modal-btn--primary" disabled={submitting || proof.some((f) => f.status === 'uploading')}>
                   {submitting ? 'جارٍ الإرسال...' : 'إرسال الطلب للمراجعة'}
                 </button>
-                <button type="button" className="featured-link-btn" onClick={() => setCheckoutPlan(null)} disabled={submitting}>إلغاء</button>
               </div>
             </form>
           </div>
