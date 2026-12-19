@@ -332,33 +332,48 @@
   gap: var(--space-4, 16px);
 }
 
-.action-icon-btn {
+.open-actions-group .project-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 16px;
+  width: auto;
+  min-width: 98px;
+  height: 40px;
+  padding: 0 18px;
   border-radius: 10px;
   font-family: var(--font-primary, 'Tajawal', sans-serif);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   text-decoration: none;
   box-sizing: border-box;
 }
 
+.open-actions-group .project-action-btn svg {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.open-actions-group .project-action-btn:focus-visible {
+  outline: 2px solid var(--color-primary, #0B6E4F);
+  outline-offset: 2px;
+}
+
 /* Edit Button: Primary dark/accent background */
-.edit-btn {
+.open-actions-group .edit-btn {
   background-color: var(--color-primary-dark, #004D34);
   color: #ffffff;
   border-color: var(--color-primary-dark, #004D34);
   box-shadow: 0 2px 5px rgba(0, 77, 52, 0.2);
 }
 
-.edit-btn:hover {
+.open-actions-group .edit-btn:hover {
   background-color: var(--color-primary, #0B6E4F);
   border-color: var(--color-primary, #0B6E4F);
   transform: translateY(-1px);
@@ -366,21 +381,21 @@
 }
 
 /* Delete Button: Destructive red background */
-.delete-btn {
+.open-actions-group .delete-btn {
   background-color: #dc2626;
   color: #ffffff;
   border-color: #b91c1c;
   box-shadow: 0 2px 5px rgba(220, 38, 38, 0.2);
 }
 
-.delete-btn:hover:not(:disabled) {
+.open-actions-group .delete-btn:hover:not(:disabled) {
   background-color: #b91c1c;
   border-color: #991b1b;
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
 }
 
-.delete-btn:disabled {
+.open-actions-group .delete-btn:disabled {
   background-color: #f1f5f9;
   color: #94a3b8;
   border-color: #e2e8f0;
@@ -476,7 +491,11 @@
 
   .open-actions-group {
     width: 100%;
-    justify-content: flex-end;
+    justify-content: stretch;
+  }
+
+  .open-actions-group .project-action-btn {
+    flex: 1;
   }
 }
 

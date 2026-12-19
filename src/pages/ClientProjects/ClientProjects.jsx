@@ -282,20 +282,20 @@ const ClientProjects = () => {
                         <div className="open-actions-group">
                           <Link
                             to={`/projects/${p.id}/edit`}
-                            className="action-icon-btn edit-btn"
+                            className="project-action-btn edit-btn"
                             title="تعديل المشروع"
                           >
-                            <FiEdit2 />
+                            <FiEdit2 aria-hidden="true" />
                             <span>تعديل</span>
                           </Link>
                           <button
                             type="button"
-                            className="action-icon-btn delete-btn"
+                            className="project-action-btn delete-btn"
                             onClick={() => handleDelete(p.id)}
                             disabled={count > 0}
                             title={count > 0 ? 'لا يمكن حذف مشروع لديه عروض مقدمة' : 'حذف المشروع'}
                           >
-                            <FiTrash2 />
+                            <FiTrash2 aria-hidden="true" />
                             <span>حذف</span>
                           </button>
                         </div>

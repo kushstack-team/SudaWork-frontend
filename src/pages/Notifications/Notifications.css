@@ -464,7 +464,7 @@
   gap: 8px;
 }
 
-.action-icon-btn {
+.notification-card-actions .action-icon-btn {
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -479,12 +479,12 @@
   font-size: 0.95rem;
 }
 
-.action-icon-btn.mark-read:hover {
+.notification-card-actions .action-icon-btn.mark-read:hover {
   background-color: #dcfce7;
   color: #16a34a;
 }
 
-.action-icon-btn.delete:hover {
+.notification-card-actions .action-icon-btn.delete:hover {
   background-color: #fee2e2;
   color: #ef4444;
 }
