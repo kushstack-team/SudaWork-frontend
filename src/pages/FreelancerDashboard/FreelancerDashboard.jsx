@@ -8,7 +8,6 @@ import {
   FiCheckCircle,
   FiArrowLeft,
   FiSearch,
-  FiUserCheck,
   FiAward
 } from 'react-icons/fi';
 import { useAuth } from '../../context/auth';
@@ -101,8 +100,7 @@ const FreelancerDashboard = () => {
             <div className="freelancer-hero-card">
               <div className="freelancer-hero-content">
                 <div className="hero-badge">
-                  <FiUserCheck className="hero-badge-icon" />
-                  <span>مستقل معتمد في سوداوورك</span>
+                  <span>مستقل في سودا وورك</span>
                 </div>
                 <h1 className="freelancer-hero-title">
                   مرحباً بك مجدداً، {user?.fullName}
