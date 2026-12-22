@@ -7,7 +7,14 @@ import { useAuth } from '../../context/auth';
 import { api } from '../../services/api';
 import ErrorState from '../../components/common/ErrorState/ErrorState';
 import ConfirmModal from '../../components/common/ConfirmModal/ConfirmModal';
-import { PROJECT_STATUS, CLIENT_MANAGEABLE_PROJECT_STATUSES } from '../../constants/projectStatuses';
+import {
+  PROJECT_STATUS,
+  CLIENT_MANAGEABLE_PROJECT_STATUSES,
+  PRE_HIRE_PROJECT_STATUSES,
+  PROJECT_STATUS_LABELS,
+  CLOSE_REASONS,
+} from '../../constants/projectStatuses';
+import { CloseProjectModal, ReopenProjectModal } from './ProjectLifecycleModals';
 import {
   FiPlus,
   FiFolder,
@@ -18,7 +25,10 @@ import {
   FiXCircle,
   FiArrowLeft,
   FiCheckCircle,
-  FiEdit2
+  FiEdit2,
+  FiLock,
+  FiRotateCcw,
+  FiAlertCircle
 } from 'react-icons/fi';
 import useLoader from '../../hooks/useLoader';
 import { CardListSkeleton } from '../../components/common/Skeleton/Skeleton';
@@ -78,11 +88,47 @@ const ClientProjects = () => {
     }
   };
 
+  // Close / reopen dialogs: one project at a time.
+  const [closing, setClosing] = useState(null);
+  const [reopening, setReopening] = useState(null);
+  const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  const [lifecycleError, setLifecycleError] = useState('');
+
+  const runLifecycle = async (fn, notice, done) => {
+    setLifecycleBusy(true);
+    setLifecycleError('');
+    try {
+      await fn();
+      done();
+      setActionNotice(notice);
+      setTimeout(() => setActionNotice(''), 4000);
+      loadProjects();
+    } catch (err) {
+      setLifecycleError(err.message);
+    } finally {
+      setLifecycleBusy(false);
+    }
+  };
+
+  const openClose = (p) => { setLifecycleError(''); setClosing(p); };
+  const openReopen = (p) => { setLifecycleError(''); setReopening(p); };
+  const confirmClose = (data) => runLifecycle(
+    () => api.projects.close(closing.id, data),
+    'تم إغلاق المشروع. العروض والمحادثات محفوظة، ويمكنك إعادة فتحه متى شئت.',
+    () => setClosing(null)
+  );
+  const confirmReopen = (data) => runLifecycle(
+    () => api.projects.reopen(reopening.id, data),
+    reopening?.reopenStatus === 'PENDING_REVIEW' ? 'أُعيد المشروع إلى مراجعة الإدارة.' : 'تمت إعادة فتح المشروع.',
+    () => setReopening(null)
+  );
+  const closeReasonLabel = (id) => CLOSE_REASONS.find((r) => r.id === id)?.label;
+
   const handleDelete = (id) => {
     setConfirmModal({
       isOpen: true,
-      title: 'حذف المشروع',
-      message: 'هل أنت متأكد من رغبتك في حذف هذا المشروع؟ لا يمكن التراجع عن هذا الإجراء.',
+      title: 'حذف المشروع نهائياً',
+      message: 'سيُحذف المشروع ومرفقاته نهائياً ولا يمكن استرجاعه. إن كنت تريد إيقافه فقط، استخدم "إغلاق" بدلاً من الحذف.',
       confirmText: 'حذف المشروع',
       cancelText: 'إلغاء',
       type: 'danger',
@@ -178,6 +224,13 @@ const ClientProjects = () => {
             </button>
             <button
               type="button"
+              className={`tab-btn ${activeTab === 'Closed' ? 'active' : ''}`}
+              onClick={() => setActiveTab('Closed')}
+            >
+              مغلق ({projects.filter((p) => p.status === PROJECT_STATUS.CLOSED).length})
+            </button>
+            <button
+              type="button"
               className={`tab-btn ${activeTab === 'Cancelled' ? 'active' : ''}`}
               onClick={() => setActiveTab('Cancelled')}
             >
@@ -223,16 +276,7 @@ const ClientProjects = () => {
                       </div>
 
                       <span className={`status-pill pill-${p.status.toLowerCase().replace(/\s+/g, '-')}`}>
-                        {{
-                          'Pending Review': 'بانتظار موافقة الإدارة',
-                          Rejected: 'مرفوض - يحتاج تعديل',
-                          Open: 'مفتوح للتقديم',
-                          'Awaiting Payment': 'بانتظار الدفع',
-                          'In Progress': 'قيد التنفيذ',
-                          Submitted: 'تم التسليم',
-                          Completed: 'مكتمل',
-                          Cancelled: 'ملغي',
-                        }[p.status] || p.status}
+                        {PROJECT_STATUS_LABELS[p.status] || p.status}
                       </span>
                     </div>
 
@@ -244,6 +288,19 @@ const ClientProjects = () => {
                     {p.status === PROJECT_STATUS.REJECTED && (
                       <p className="review-note-banner rejected">
                         لم تتم الموافقة على نشر المشروع{p.reviewNote ? `: ${p.reviewNote}` : '.'} عدّل المشروع لإعادة إرساله للمراجعة.
+                      </p>
+                    )}
+
+                    {p.status === PROJECT_STATUS.OPEN && p.deadlinePassed && (
+                      <p className="review-note-banner rejected">
+                        <FiAlertCircle style={{ verticalAlign: 'middle', marginInlineEnd: 6 }} />
+                        انتهى موعد التسليم ({p.deadline})، لذلك لا يظهر المشروع للمستقلين ولا يستقبل عروضاً. عدّل المشروع واختر موعداً جديداً ليظهر مجدداً.
+                      </p>
+                    )}
+                    {p.status === PROJECT_STATUS.CLOSED && (
+                      <p className="review-note-banner closed">
+                        أغلقت هذا المشروع{closeReasonLabel(p.closeReason) ? ` (${p.closeReason === 'OTHER' && p.closeNote ? p.closeNote : closeReasonLabel(p.closeReason)})` : ''}.
+                        لا يظهر للمستقلين، والعروض والمحادثات محفوظة. يمكنك قبول أحد العروض أو إعادة فتحه.
                       </p>
                     )}
 
@@ -278,26 +335,53 @@ const ClientProjects = () => {
                         </Link>
                       )}
 
-                      {CLIENT_MANAGEABLE_PROJECT_STATUSES.includes(p.status) && (
+                      {/* Before hiring: edit, close (any number of proposals; reversible),
+                          reopen, and delete only while nobody has bid. After hiring the
+                          contract page handles cancellation. */}
+                      {PRE_HIRE_PROJECT_STATUSES.includes(p.status) && (
                         <div className="open-actions-group">
-                          <Link
-                            to={`/projects/${p.id}/edit`}
-                            className="project-action-btn edit-btn"
-                            title="تعديل المشروع"
-                          >
-                            <FiEdit2 aria-hidden="true" />
-                            <span>تعديل</span>
-                          </Link>
-                          <button
-                            type="button"
-                            className="project-action-btn delete-btn"
-                            onClick={() => handleDelete(p.id)}
-                            disabled={count > 0}
-                            title={count > 0 ? 'لا يمكن حذف مشروع لديه عروض مقدمة' : 'حذف المشروع'}
-                          >
-                            <FiTrash2 aria-hidden="true" />
-                            <span>حذف</span>
-                          </button>
+                          {CLIENT_MANAGEABLE_PROJECT_STATUSES.includes(p.status) && (
+                            <>
+                              <Link
+                                to={`/projects/${p.id}/edit`}
+                                className="project-action-btn edit-btn"
+                                title="تعديل المشروع"
+                              >
+                                <FiEdit2 aria-hidden="true" />
+                                <span>تعديل</span>
+                              </Link>
+                              <button
+                                type="button"
+                                className="project-action-btn close-btn"
+                                onClick={() => openClose(p)}
+                                title="إيقاف استقبال العروض مع الاحتفاظ بالعروض والمحادثات"
+                              >
+                                <FiLock aria-hidden="true" />
+                                <span>إغلاق</span>
+                              </button>
+                            </>
+                          )}
+                          {p.status === PROJECT_STATUS.CLOSED && (
+                            <button
+                              type="button"
+                              className="project-action-btn reopen-btn"
+                              onClick={() => openReopen(p)}
+                            >
+                              <FiRotateCcw aria-hidden="true" />
+                              <span>إعادة فتح</span>
+                            </button>
+                          )}
+                          {count === 0 && (
+                            <button
+                              type="button"
+                              className="project-action-btn delete-btn"
+                              onClick={() => handleDelete(p.id)}
+                              title="حذف المشروع نهائياً"
+                            >
+                              <FiTrash2 aria-hidden="true" />
+                              <span>حذف</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -310,6 +394,23 @@ const ClientProjects = () => {
 
         </div>
       </main>
+
+      <CloseProjectModal
+        key={`close-${closing?.id || 'none'}`}
+        project={closing}
+        busy={lifecycleBusy}
+        error={lifecycleError}
+        onConfirm={confirmClose}
+        onCancel={() => !lifecycleBusy && setClosing(null)}
+      />
+      <ReopenProjectModal
+        key={`reopen-${reopening?.id || 'none'}`}
+        project={reopening}
+        busy={lifecycleBusy}
+        error={lifecycleError}
+        onConfirm={confirmReopen}
+        onCancel={() => !lifecycleBusy && setReopening(null)}
+      />
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}

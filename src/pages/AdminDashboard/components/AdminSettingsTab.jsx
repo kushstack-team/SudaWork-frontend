@@ -1,4 +1,5 @@
 import { FiCheck } from 'react-icons/fi';
+import { PAYMENT_METHOD_OPTIONS } from '../../../constants/paymentMethods';
 
 export default function AdminSettingsTab({
   settingsForm,
@@ -9,6 +10,12 @@ export default function AdminSettingsTab({
   const field = (key) => ({
     value: settingsForm[key] ?? '',
     onChange: (e) => setSettingsForm({ ...settingsForm, [key]: e.target.value }),
+  });
+
+  const methods = settingsForm.paymentMethods || [];
+  const toggleMethod = (id) => setSettingsForm({
+    ...settingsForm,
+    paymentMethods: methods.includes(id) ? methods.filter((m) => m !== id) : [...methods, id],
   });
 
   return (
@@ -63,7 +70,8 @@ export default function AdminSettingsTab({
 
           <div className="form-group">
             <label className="form-label" htmlFor="bankName">اسم البنك أو المحفظة</label>
-            <input id="bankName" type="text" className="settings-input" placeholder="مثال: بنك الخرطوم (بنكك)" {...field('bankName')} />
+            <input id="bankName" type="text" className="settings-input" placeholder="مثال: بنك الخرطوم" {...field('bankName')} />
+            <span className="input-hint">اسم البنك فقط. رقم الحساب له حقل خاص أدناه.</span>
           </div>
 
           <div className="form-group">
@@ -81,11 +89,32 @@ export default function AdminSettingsTab({
             <input id="paymentPhone" type="text" className="settings-input" {...field('phone')} />
           </div>
 
+          <fieldset className="form-group settings-methods">
+            <legend className="form-label">طرق الدفع المقبولة حالياً *</legend>
+            <div className="settings-methods__list">
+              {PAYMENT_METHOD_OPTIONS.map((m) => (
+                <label key={m.id} className="settings-methods__item">
+                  <input type="checkbox" checked={methods.includes(m.id)} onChange={() => toggleMethod(m.id)} />
+                  <span>{m.name} <small>({m.hint})</small></span>
+                </label>
+              ))}
+            </div>
+            <span className="input-hint">لا تظهر للمستخدمين إلا الطرق المحددة هنا، في دفع الضمان ودفع اشتراك التوثيق، ويرفض الخادم غيرها.</span>
+          </fieldset>
+
           <div className="form-group">
             <label className="form-label" htmlFor="paymentInstructions">
-              نص تعليمات الإيداع التي تظهر للعميل عند دفع الضمان
+              تعليمات دفع ضمان المشاريع (تظهر للعميل عند تمويل العقد)
             </label>
-            <textarea id="paymentInstructions" rows="3" className="settings-textarea" {...field('paymentNotes')} />
+            <textarea id="paymentInstructions" rows="3" className="settings-textarea" placeholder="مثال: اكتب في التعليق: ضمان سوداوورك" {...field('paymentNotes')} />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="subscriptionInstructions">
+              تعليمات دفع اشتراك التوثيق (تظهر للمستقل عند الاشتراك)
+            </label>
+            <textarea id="subscriptionInstructions" rows="3" className="settings-textarea" placeholder="مثال: اكتب في التعليق: دفع عضوية" {...field('subscriptionNotes')} />
+            <span className="input-hint">بيانات الحساب أعلاه تظهر في الحالتين؛ هذا النص يظهر في دفع الاشتراك فقط.</span>
           </div>
 
           {/* 4. Withdrawal Instructions */}

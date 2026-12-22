@@ -30,6 +30,14 @@ import {
 import useLoader from '../../hooks/useLoader';
 import { DetailsSkeleton } from '../../components/common/Skeleton/Skeleton';
 
+import { acceptedPaymentMethods, effectiveMethod } from '../../constants/paymentMethods';
+
+// Dispute reason that asks the admins to cancel a paid contract (the backend's
+// CANCELLATION_REQUEST_REASON in reports.service.js).
+const CANCELLATION_REQUEST_REASON = 'طلب إلغاء العقد';
+// Paid contracts: cancelling them needs the admins to settle the money.
+const FUNDED_STATUSES = ['Active', 'Submitted', 'Revision Requested'];
+
 const ContractDetails = () => {
   const { id } = useParams();
   const { user } = useAuth();
@@ -71,7 +79,7 @@ const ContractDetails = () => {
 
   // Escrow Deposit Modal State (for Client)
   const [isEscrowModalOpen, setIsEscrowModalOpen] = useState(false);
-  const [escrowMethod, setEscrowMethod] = useState('Bankak');
+  const [escrowMethod, setEscrowMethod] = useState('');
   const [escrowTxId, setEscrowTxId] = useState('');
   const [escrowProof, setEscrowProof] = useState([]);
   const [escrowError, setEscrowError] = useState('');
@@ -234,7 +242,7 @@ const ContractDetails = () => {
     try {
       const body = {
         amount: contract.agreedPrice,
-        paymentMethod: escrowMethod,
+        paymentMethod: effectiveMethod(escrowMethod, acceptedPaymentMethods(settings)),
         transactionReference: escrowTxId.trim(),
         proofFileId: escrowProof.find((f) => f.upload)?.upload.id,
       };
@@ -481,6 +489,24 @@ const ContractDetails = () => {
                   </button>
                 )}
 
+                {/* After payment, cancelling is a request the admins settle (refund or
+                    partial payment), so it goes through the dispute workflow. */}
+                {!activeDispute && canDispute && (isClient || isFreelancer) && FUNDED_STATUSES.includes(contract.status) && (
+                  <button
+                    type="button"
+                    className="contract-dispute-btn"
+                    onClick={() => {
+                      setDisputeCategory(CANCELLATION_REQUEST_REASON);
+                      setDisputeDesiredResolution('إلغاء العقد وتسوية المبلغ المدفوع في الضمان.');
+                      setIsDisputeModalOpen(true);
+                    }}
+                    title="بعد الدفع، تراجع الإدارة طلب الإلغاء وتسوّي المبلغ مع الطرفين"
+                  >
+                    <FiX />
+                    <span>طلب إلغاء العقد</span>
+                  </button>
+                )}
+
                 {activeDispute ? (
                   <Link to="/disputes" className="contract-dispute-btn active" title="نزاع مفتوح يخضع للوساطة">
                     <FiAlertTriangle />
@@ -490,7 +516,14 @@ const ContractDetails = () => {
                   <button
                     type="button"
                     className="contract-dispute-btn"
-                    onClick={() => setIsDisputeModalOpen(true)}
+                    onClick={() => {
+                      // Back to the default after a cancellation request was started.
+                      if (disputeCategory === CANCELLATION_REQUEST_REASON) {
+                        setDisputeCategory('عدم الالتزام بمتطلبات العمل');
+                        setDisputeDesiredResolution('');
+                      }
+                      setIsDisputeModalOpen(true);
+                    }}
                     title="فتح نزاع أو تقديم بلاغ للوساطة والتحكيم"
                   >
                     <FiAlertTriangle />
@@ -1079,22 +1112,23 @@ const ContractDetails = () => {
               )}
 
               <div className="form-group">
-                <label className="form-label">طريقة السداد</label>
-                <div className="payment-methods-options">
-                  {[
-                    ['Bankak', 'بنكك (بنك الخرطوم)'],
-                    ['Bank Transfer', 'تحويل بنكي مباشر'],
-                    ['Zain Cash', 'زين كاش'],
-                  ].map(([value, text]) => (
-                    <label key={value} className={`method-pill ${escrowMethod === value ? 'selected' : ''}`}>
+                <span className="form-label" id="escrow-method-label">طريقة السداد</span>
+                <div className="escrow-methods" role="radiogroup" aria-labelledby="escrow-method-label">
+                  {acceptedPaymentMethods(settings).map((m, _, all) => (
+                    <label key={m.id} className={`escrow-method ${effectiveMethod(escrowMethod, all) === m.id ? 'is-selected' : ''}`}>
                       <input
                         type="radio"
                         name="escrowMethod"
-                        value={value}
-                        checked={escrowMethod === value}
+                        value={m.id}
+                        checked={effectiveMethod(escrowMethod, all) === m.id}
                         onChange={(e) => setEscrowMethod(e.target.value)}
+                        disabled={submittingEscrow}
                       />
-                      <span>{text}</span>
+                      <span className="escrow-method__dot" aria-hidden="true" />
+                      <span className="escrow-method__text">
+                        <strong>{m.name}</strong>
+                        <small>{m.hint}</small>
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -1129,7 +1163,7 @@ const ContractDetails = () => {
                 />
               </div>
 
-              <div className="modal-actions">
+              <div className="modal-actions escrow-modal-actions">
                 <button
                   type="submit"
                   className="modal-primary-btn"
@@ -1270,6 +1304,7 @@ const ContractDetails = () => {
                   onChange={(e) => setDisputeCategory(e.target.value)}
                   required
                 >
+                  <option value={CANCELLATION_REQUEST_REASON}>طلب إلغاء العقد وتسوية المبلغ</option>
                   <option value="عدم الالتزام بمتطلبات العمل">عدم الالتزام بمتطلبات العمل المتفق عليها</option>
                   <option value="تأخير غير مبرر في التسليم">تأخير غير مبرر ومخالفة للجدول الزمني</option>
                   <option value="نزاع مالي أو دفعات الضمان">نزاع مالي أو مشكلة في دفعات الضمان</option>

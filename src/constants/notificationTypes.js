@@ -4,6 +4,8 @@ export const NOTIFICATION_TYPES = Object.freeze({
   PROJECT_APPROVED: 'project_approved',
   PROJECT_REJECTED: 'project_rejected',
   PROJECT_MATCH: 'project_match',
+  PROJECT_CLOSED: 'project_closed',
+  PROJECT_REOPENED: 'project_reopened',
   PROPOSAL_RECEIVED: 'proposal_received',
   PROPOSAL_ACCEPTED: 'proposal_accepted',
   PROPOSAL_REJECTED: 'proposal_rejected',

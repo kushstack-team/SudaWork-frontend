@@ -378,7 +378,7 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
-.featured-proposal-tag .featured-badge { color: #fff; margin: 0; }
+.featured-proposal-tag .featured-badge { color: #fff; margin: 0; --featured-badge-check: #1d9bf0; }
 
 .other-bids-strip {
   margin-top: 16px;

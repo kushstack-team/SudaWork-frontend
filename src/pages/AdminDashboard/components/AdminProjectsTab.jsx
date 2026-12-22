@@ -38,11 +38,12 @@ export default function AdminProjectsTab({
     'Pending Review': 'بانتظار المراجعة',
     Rejected: 'مرفوض',
     Open: 'مفتوح للعروض',
+    Closed: 'أغلقه العميل',
     'Awaiting Payment': 'بانتظار الدفع',
     'In Progress': 'قيد التنفيذ',
     Submitted: 'تم التسليم',
     Completed: 'مكتمل',
-    Cancelled: 'ملغي / مغلق',
+    Cancelled: 'ملغي',
   };
   return (
     <div className="admin-tab-content">
@@ -205,10 +206,11 @@ export default function AdminProjectsTab({
               <option value="Pending Review">بانتظار المراجعة</option>
               <option value="Rejected">مرفوض</option>
               <option value="Open">مفتوح للعروض</option>
+              <option value="Closed">أغلقه العميل</option>
               <option value="In Progress">قيد التنفيذ</option>
               <option value="Submitted">تم التسليم</option>
               <option value="Completed">مكتمل</option>
-              <option value="Cancelled">ملغي / مغلق</option>
+              <option value="Cancelled">ملغي</option>
             </select>
           </div>
         </div>
@@ -248,7 +250,7 @@ export default function AdminProjectsTab({
                         <FiEye />
                         <span>عرض</span>
                       </Link>
-                      {proj.status === 'Open' && onCloseProject && (
+                      {['Open', 'Closed'].includes(proj.status) && onCloseProject && (
                         <button
                           type="button"
                           className="cat-delete-btn"

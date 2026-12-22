@@ -6,6 +6,7 @@ import Footer from '../../components/Footer';
 import { useAuth } from '../../context/auth';
 import { api } from '../../services/api';
 import { usePlatform } from '../../context/platform';
+import { acceptedPaymentMethods, effectiveMethod } from '../../constants/paymentMethods';
 import ErrorState from '../../components/common/ErrorState/ErrorState';
 import FilePicker from '../../components/FilePicker/FilePicker';
 import {
@@ -36,7 +37,9 @@ const ClientPayments = () => {
   // Deposit Modal State
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [selectedContractId, setSelectedContractId] = useState('');
-  const [depositMethod, setDepositMethod] = useState('Bankak');
+  const [depositMethod, setDepositMethod] = useState('');
+  const depositOptions = acceptedPaymentMethods(settings);
+  const chosenDepositMethod = effectiveMethod(depositMethod, depositOptions);
   const [transactionId, setTransactionId] = useState('');
   const [receiptFiles, setReceiptFiles] = useState([]);
   const [modalError, setModalError] = useState('');
@@ -89,7 +92,7 @@ const ClientPayments = () => {
     try {
       const body = {
         amount: selectedContract.agreedPrice,
-        paymentMethod: depositMethod,
+        paymentMethod: chosenDepositMethod,
         transactionReference: transactionId.trim(),
         proofFileId: receiptFiles.find((r) => r.upload)?.upload.id,
       };
@@ -427,21 +430,16 @@ const ClientPayments = () => {
               <div className="form-group">
                 <label className="form-label">طريقة الإيداع</label>
                 <div className="payment-method-radios">
-                  {[
-                    ['Bankak', 'بنكك (تطبيق بنك الخرطوم)'],
-                    ['Bank Transfer', 'تحويل بنكي مباشر'],
-                    ['Zain Cash', 'زين كاش'],
-                    ['MTN Cash', 'MTN كاش'],
-                  ].map(([value, text]) => (
-                    <label key={value} className={`radio-pill ${depositMethod === value ? 'checked' : ''}`}>
+                  {depositOptions.map(({ id: value, name, hint }) => (
+                    <label key={value} className={`radio-pill ${chosenDepositMethod === value ? 'checked' : ''}`}>
                       <input
                         type="radio"
                         name="depositMethod"
                         value={value}
-                        checked={depositMethod === value}
+                        checked={chosenDepositMethod === value}
                         onChange={(e) => setDepositMethod(e.target.value)}
                       />
-                      <span>{text}</span>
+                      <span>{name} ({hint})</span>
                     </label>
                   ))}
                 </div>

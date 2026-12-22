@@ -34,23 +34,13 @@ import {
   FiEdit3
 } from 'react-icons/fi';
 import useLoader from '../../hooks/useLoader';
-import { PROJECT_STATUS, CLIENT_MANAGEABLE_PROJECT_STATUSES } from '../../constants/projectStatuses';
+import { PROJECT_STATUS, CLIENT_MANAGEABLE_PROJECT_STATUSES, PROJECT_STATUS_LABELS } from '../../constants/projectStatuses';
 import { DetailsSkeleton } from '../../components/common/Skeleton/Skeleton';
 import RatingBadge from '../../components/RatingBadge/RatingBadge';
 import MoneyInput from '../../components/FormControls/MoneyInput';
 import { toDigits } from '../../utils/numbers';
 
-const STATUS_LABELS = {
-  'Pending Review': 'بانتظار موافقة الإدارة',
-  Rejected: 'مرفوض - يحتاج تعديل',
-  Open: 'مفتوح لتلقي العروض',
-  'Awaiting Payment': 'تم التوظيف - بانتظار الدفع',
-  'In Progress': 'قيد التنفيذ',
-  Submitted: 'تم التسليم - قيد المراجعة',
-  Completed: 'مكتمل',
-  Cancelled: 'مغلق',
-};
-const statusLabel = (status) => STATUS_LABELS[status] || status;
+const statusLabel = (status) => PROJECT_STATUS_LABELS[status] || status;
 
 const ProjectDetails = () => {
   const { id } = useParams();
@@ -410,6 +400,17 @@ const ProjectDetails = () => {
             </div>
           )}
 
+          {project.status === PROJECT_STATUS.CLOSED && (
+            <div className="modal-error-alert" role="status" style={{ backgroundColor: '#f8fafc', color: '#334155', borderColor: '#cbd5e1' }}>
+              <FiInfo />
+              <span>
+                {isClientOwner
+                  ? 'أغلقت هذا المشروع، فلا يظهر في سوق المشاريع ولا يستقبل عروضاً جديدة. العروض والمحادثات محفوظة: يمكنك قبول أحد العروض أدناه، أو إعادة فتح المشروع من صفحة "إدارة مشاريعي".'
+                  : 'أغلق صاحب المشروع هذا المشروع ولم يعد يستقبل عروضاً جديدة. عرضك ومحادثاتك محفوظة، وقد يعيد فتحه أو يختار من العروض المقدمة.'}
+              </span>
+            </div>
+          )}
+
           {/* Main Hero Card */}
           <div className="project-main-card">
             <div className="project-card-header">
@@ -707,7 +708,7 @@ const ProjectDetails = () => {
                         </div>
 
                         {/* Client Actions */}
-                        {prop.status === 'Pending' && project.status === 'Open' && (
+                        {prop.status === 'Pending' && [PROJECT_STATUS.OPEN, PROJECT_STATUS.CLOSED].includes(project.status) && (
                           <div className="proposal-actions-strip">
                             <button
                               type="button"

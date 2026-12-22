@@ -62,6 +62,13 @@ const BY_MESSAGE = {
   'Only open projects can be deleted': 'يمكن حذف المشاريع المفتوحة فقط.',
   'Only open projects can be closed': 'يمكن إغلاق المشاريع المفتوحة فقط.',
   'This project already has proposals. Close it instead of deleting it.': 'هذا المشروع لديه عروض بالفعل. يمكنك إغلاقه بدلاً من حذفه.',
+  'This project is already closed': 'هذا المشروع مغلق بالفعل.',
+  'A project with a hired freelancer cannot be closed. Cancel the contract instead.':
+    'تم توظيف مستقل في هذا المشروع، فلا يمكن إغلاقه. يمكنك إلغاء العقد من صفحة العقد.',
+  'A project with a hired freelancer cannot be deleted. Cancel the contract instead.':
+    'تم توظيف مستقل في هذا المشروع، فلا يمكن حذفه. يمكنك إلغاء العقد من صفحة العقد.',
+  'Only a closed project can be reopened': 'يمكن إعادة فتح المشاريع المغلقة فقط.',
+  'The deadline has passed. Choose a new deadline to reopen the project.': 'انتهى موعد التسليم السابق. اختر موعداً جديداً لإعادة فتح المشروع.',
   'Work can only be submitted on an active contract': 'يمكن تسليم العمل على العقود السارية فقط.',
   "Your previous delivery is still awaiting the client's review": 'تسليمك السابق ما زال بانتظار مراجعة العميل.',
   'There is no submitted work to review': 'لا يوجد عمل مسلّم بانتظار المراجعة.',
@@ -98,6 +105,7 @@ const BY_MESSAGE = {
   // Email campaigns
   'No client in this audience can receive emails.': 'لا يوجد عميل في هذه الفئة يمكنه استلام الرسائل.',
   'No freelancer in this audience can receive emails.': 'لا يوجد مستقل في هذه الفئة يمكنه استلام الرسائل.',
+  'This payment method is not accepted at the moment': 'طريقة الدفع هذه غير مقبولة حالياً. اختر إحدى الطرق المعروضة.',
   // Featured program
   'This plan is no longer available': 'هذه الباقة لم تعد متاحة.',
   'Plan not found': 'الباقة غير موجودة.',

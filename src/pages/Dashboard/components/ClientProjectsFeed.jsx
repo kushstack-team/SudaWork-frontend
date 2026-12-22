@@ -8,6 +8,7 @@ import {
   FiTag
 } from 'react-icons/fi';
 import './ClientProjectsFeed.css';
+import { PROJECT_STATUS_LABELS } from '../../../constants/projectStatuses';
 import { CardListSkeleton } from '../../../components/common/Skeleton/Skeleton';
 
 const ClientProjectsFeed = ({ projects = [], proposalsMap = {}, loading = false }) => {
@@ -55,15 +56,7 @@ const ClientProjectsFeed = ({ projects = [], proposalsMap = {}, loading = false 
             const proposalCount = proposalsMap[project.id] || 0;
             const isOpen = project.status === 'Open';
             const budgetFormatted = project.budgetLabel;
-            const statusText = {
-              'Pending Review': 'بانتظار موافقة الإدارة',
-              Rejected: 'مرفوض - يحتاج تعديل',
-              'Awaiting Payment': 'بانتظار الدفع',
-              'In Progress': 'قيد التنفيذ',
-              Submitted: 'تم التسليم',
-              Completed: 'مكتمل',
-              Cancelled: 'مغلق',
-            }[project.status] || project.status;
+            const statusText = PROJECT_STATUS_LABELS[project.status] || project.status;
 
             return (
               <div key={project.id} className="client-project-card">

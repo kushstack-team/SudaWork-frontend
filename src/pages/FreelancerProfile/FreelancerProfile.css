@@ -241,9 +241,10 @@
 }
 .get-featured-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(29, 155, 240, 0.38); }
 .get-featured-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-.get-featured-btn .get-featured-btn__seal { color: #fff; margin: 0; }
+/* White seal on the blue button: the check takes the button's blue so it stays visible. */
+.get-featured-btn .get-featured-btn__seal { color: #fff; margin: 0; --featured-badge-check: #0b7fd0; }
 .get-featured-btn.is-member { background: #e8f5fe; color: #0b6bb3; box-shadow: none; border: 1.5px solid #bfe3fc; }
-.get-featured-btn.is-member .get-featured-btn__seal { color: #1d9bf0; }
+.get-featured-btn.is-member .get-featured-btn__seal { color: #1d9bf0; --featured-badge-check: #fff; }
 
 /* Stats Strip */
 .profile-stats-strip {

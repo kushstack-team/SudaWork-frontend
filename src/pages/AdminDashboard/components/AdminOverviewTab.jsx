@@ -46,7 +46,8 @@ export default function AdminOverviewTab({ metrics, linkTo }) {
       cards: [
         { label: 'إجمالي المشاريع', value: projects.total, icon: FiBriefcase, tone: 'indigo', to: linkTo('projects') },
         { label: 'بانتظار المراجعة', value: pendingProjects, icon: FiClock, tone: 'amber', attention: pendingProjects > 0, to: linkTo('projects', { status: 'Pending Review' }) },
-        { label: 'مشاريع مفتوحة', value: projects.open, icon: FiTrendingUp, tone: 'green', to: linkTo('projects', { status: 'Open' }) },
+        { label: 'مشاريع ظاهرة للمستقلين', value: projects.open, icon: FiTrendingUp, tone: 'green', to: linkTo('projects', { status: 'Open' }) },
+        { label: 'مفتوحة لكن مخفية (انتهى موعدها أو صاحبها موقوف)', value: projects.openUnlisted ?? 0, icon: FiClock, tone: 'amber', attention: (projects.openUnlisted ?? 0) > 0, to: linkTo('projects', { status: 'Open' }) },
         { label: 'عقود سارية', value: contracts.active, icon: FiFileText, tone: 'blue', to: linkTo('contracts', { status: 'ACTIVE' }) },
         { label: 'عقود مكتملة', value: contracts.completed, icon: FiCheckCircle, tone: 'green', to: linkTo('contracts', { status: 'COMPLETED' }) },
       ],

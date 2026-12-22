@@ -499,3 +499,40 @@
   }
 }
 
+
+/* Closed by the client before hiring (reversible). */
+.pill-closed {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.review-note-banner.closed {
+  background-color: #f8fafc;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+/* Close: neutral outline, so it reads as reversible next to red Delete. */
+.open-actions-group .close-btn {
+  background-color: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.open-actions-group .close-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.open-actions-group .reopen-btn {
+  background-color: var(--color-primary-dark, #004D34);
+  color: #ffffff;
+  border-color: var(--color-primary-dark, #004D34);
+}
+
+.open-actions-group .reopen-btn:hover {
+  background-color: var(--color-primary, #0B6E4F);
+  transform: translateY(-1px);
+}

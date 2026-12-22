@@ -25,3 +25,5 @@
 .featured-badge__text {
   color: #0b6bb3;
 }
+
+.featured-badge__check { stroke: var(--featured-badge-check, #fff); }

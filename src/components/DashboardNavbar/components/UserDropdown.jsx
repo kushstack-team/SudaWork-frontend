@@ -9,7 +9,8 @@ import {
   FiDollarSign,
   FiAlertTriangle,
   FiBell,
-  FiMail
+  FiMail,
+  FiAward
 } from 'react-icons/fi';
 import defaultAvatar from '../../../assets/default-avatar.svg';
 import { usePlatform } from '../../../context/platform';
@@ -98,6 +99,16 @@ export default function UserDropdown({
             >
               <FiFileText className="dropdown-icon" />
               <span>عروضي المقدمة</span>
+            </Link>
+          )}
+          {user?.role === 'freelancer' && isFeatureAvailable(FEATURES.FEATURED_PROGRAM) && (
+            <Link
+              to="/featured"
+              className="dropdown-menu-item"
+              onClick={() => setIsProfileMenuOpen(false)}
+            >
+              <FiAward className="dropdown-icon" />
+              <span>{user?.isFeatured ? 'عضويتي في التوثيق' : 'باقات التوثيق والترقية'}</span>
             </Link>
           )}
           <Link

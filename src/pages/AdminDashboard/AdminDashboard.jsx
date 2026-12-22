@@ -84,6 +84,8 @@ const EMPTY_SETTINGS_FORM = {
   accountNumber: '',
   phone: '',
   paymentNotes: '',
+  subscriptionNotes: '',
+  paymentMethods: ['Bankak'],
   withdrawalInstructions: '',
   contactEmail: '',
   contactPhone: '',
@@ -242,6 +244,8 @@ const AdminDashboard = () => {
         accountNumber: setts.payment_instructions?.accountNumber || '',
         phone: setts.payment_instructions?.phone || '',
         paymentNotes: setts.payment_instructions?.notes || '',
+        subscriptionNotes: setts.payment_instructions?.subscriptionNotes || '',
+        paymentMethods: setts.payment_instructions?.methods?.length ? setts.payment_instructions.methods : ['Bankak'],
         withdrawalInstructions: setts.withdrawal_instructions || '',
         contactEmail: setts.contact_info?.email || '',
         contactPhone: setts.contact_info?.phone || '',
@@ -668,6 +672,16 @@ const AdminDashboard = () => {
   // 6. Platform Settings Update
   const handleSaveSettings = async (e) => {
     e.preventDefault();
+    // Caught here so the admin gets the reason in Arabic (the server checks too).
+    const bankName = (settingsForm.bankName || '').trim();
+    if (bankName && !/\p{L}/u.test(bankName)) {
+      showError('اسم البنك يجب أن يكون اسماً (مثل: بنك الخرطوم) وليس رقماً. ضع رقم الحساب في حقل "رقم الحساب البنكي".');
+      return;
+    }
+    if (!settingsForm.paymentMethods?.length) {
+      showError('اختر طريقة دفع واحدة على الأقل.');
+      return;
+    }
     setSavingSettings(true);
     const ok = await runAction(
       () =>
@@ -680,6 +694,8 @@ const AdminDashboard = () => {
             accountNumber: (settingsForm.accountNumber || '').trim(),
             phone: (settingsForm.phone || '').trim(),
             notes: (settingsForm.paymentNotes || '').trim(),
+            subscriptionNotes: (settingsForm.subscriptionNotes || '').trim(),
+            methods: settingsForm.paymentMethods,
           },
           withdrawal_instructions: (settingsForm.withdrawalInstructions || '').trim(),
           contact_info: {

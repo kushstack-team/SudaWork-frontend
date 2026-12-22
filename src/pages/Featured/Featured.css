@@ -355,3 +355,6 @@
   .featured-history__row { grid-template-columns: 1fr 1fr; }
   .featured-status__card { flex-wrap: wrap; }
 }
+
+/* One accepted method: a single full-width, already-selected card. */
+.featured-field .pay-methods--single { grid-template-columns: 1fr; }

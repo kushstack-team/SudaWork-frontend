@@ -49,6 +49,7 @@ const FreelancersBrowse = () => {
     category: searchParams.get('category') || 'all',
     minRating: searchParams.get('minRating') || 'all',
     availability: searchParams.get('availability') || 'all',
+    tier: searchParams.get('tier') || 'all',
     location: searchParams.get('location') || 'all',
     sort: searchParams.get('sort') || 'rating_desc',
     page: Math.max(1, Number(searchParams.get('page')) || 1),
@@ -56,6 +57,7 @@ const FreelancersBrowse = () => {
   const selectedCategory = applied.category;
   const minRating = applied.minRating;
   const availability = applied.availability;
+  const tier = applied.tier;
   const location = applied.location;
   const sortBy = applied.sort;
 
@@ -75,6 +77,7 @@ const FreelancersBrowse = () => {
         category: applied.category,
         rating: applied.minRating,
         availability: applied.availability,
+        tier: applied.tier === 'all' ? '' : applied.tier,
         location: applied.location === 'الجميع' ? '' : applied.location,
         sort: applied.sort,
         page: applied.page,
@@ -92,6 +95,7 @@ const FreelancersBrowse = () => {
       category: applied.category,
       minRating: applied.minRating,
       availability: applied.availability,
+      tier: applied.tier,
       location: applied.location,
       sort: applied.sort === 'rating_desc' ? '' : applied.sort,
       page: '',
@@ -110,6 +114,7 @@ const FreelancersBrowse = () => {
   const handleCategorySelect = (catId) => updateUrlParams({ category: catId });
   const handleRatingSelect = (rating) => updateUrlParams({ minRating: rating });
   const handleAvailabilitySelect = (avail) => updateUrlParams({ availability: avail });
+  const handleTierSelect = (value) => updateUrlParams({ tier: value });
   const handleLocationSelect = (loc) => updateUrlParams({ location: loc });
   const handleSortChange = (sortOption) => updateUrlParams({ sort: sortOption === 'rating_desc' ? '' : sortOption });
   // Changing page shows the new results from the top.
@@ -124,7 +129,7 @@ const FreelancersBrowse = () => {
   };
 
   const hasActiveFilters = Boolean(
-    applied.search || selectedCategory !== 'all' || minRating !== 'all' || availability !== 'all' || (location !== 'all' && location !== 'الجميع')
+    applied.search || selectedCategory !== 'all' || minRating !== 'all' || availability !== 'all' || tier !== 'all' || (location !== 'all' && location !== 'الجميع')
   );
 
   const getCategoryName = (catId) => {
@@ -196,6 +201,12 @@ const FreelancersBrowse = () => {
                   <span className="filter-tag">
                     التقييم: <FiStar style={{ color: '#f59e0b', fill: '#f59e0b', display: 'inline', verticalAlign: 'middle', margin: '0 4px' }} /> {minRating}+ نجوم
                     <button type="button" onClick={() => updateUrlParams({ minRating: 'all' })}><FiX /></button>
+                  </span>
+                )}
+                {tier !== 'all' && (
+                  <span className="filter-tag">
+                    العضوية: {tier === 'featured' ? 'مستقلون مميزون' : 'عضوية عادية'}
+                    <button type="button" onClick={() => updateUrlParams({ tier: 'all' })}><FiX /></button>
                   </span>
                 )}
                 {availability !== 'all' && (
@@ -315,6 +326,27 @@ const FreelancersBrowse = () => {
                       <span className="rating-span" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <FiStar style={{ color: '#f59e0b', fill: '#f59e0b' }} /> 4.0 وأعلى
                       </span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Membership tier: featured members are always listed first; this narrows to one tier. */}
+                <div className="filter-group">
+                  <h4 className="filter-group-title">نوع العضوية</h4>
+                  <div className="duration-options-list">
+                    <label className="radio-option">
+                      <input type="radio" name="tier" checked={tier === 'all'} onChange={() => handleTierSelect('all')} />
+                      <span>الجميع</span>
+                    </label>
+                    <label className="radio-option">
+                      <input type="radio" name="tier" checked={tier === 'featured'} onChange={() => handleTierSelect('featured')} />
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        مستقلون مميزون <FeaturedBadge size={14} />
+                      </span>
+                    </label>
+                    <label className="radio-option">
+                      <input type="radio" name="tier" checked={tier === 'standard'} onChange={() => handleTierSelect('standard')} />
+                      <span>عضوية عادية</span>
                     </label>
                   </div>
                 </div>

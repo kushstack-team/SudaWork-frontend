@@ -1343,3 +1343,22 @@ a.task-action-btn {
   background-color: #1d4ed8;
   color: #ffffff;
 }
+
+/* Accepted payment methods (platform settings) */
+.settings-methods { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+.settings-methods__list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.settings-methods__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  color: #1e293b;
+}
+.settings-methods__item:has(input:checked) { border-color: var(--color-primary, #0B6E4F); background: #f0fdf4; }
+.settings-methods__item small { color: #64748b; font-weight: 400; }
+.settings-methods__item input { accent-color: var(--color-primary, #0B6E4F); width: 16px; height: 16px; }

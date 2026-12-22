@@ -1,0 +1,39 @@
+/* Close / reopen project dialogs (on top of the ConfirmModal look). */
+.lifecycle-modal { max-width: 480px; text-align: start; }
+.lifecycle-modal .confirm-modal-body { text-align: start; }
+
+.lifecycle-reasons { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.lifecycle-reasons legend { font-weight: 700; color: #1e293b; margin-bottom: 8px; font-size: 0.92rem; }
+.lifecycle-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #334155;
+  font-size: 0.92rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lifecycle-reason:hover { border-color: #94a3b8; }
+.lifecycle-reason.is-selected { border-color: var(--color-primary, #0B6E4F); background: #f0fdf4; color: #0f172a; font-weight: 600; }
+.lifecycle-reason input { accent-color: var(--color-primary, #0B6E4F); width: 16px; height: 16px; margin: 0; }
+
+.lifecycle-field { display: grid; gap: 6px; margin-top: 14px; }
+.lifecycle-field label { font-weight: 700; color: #1e293b; font-size: 0.92rem; }
+.lifecycle-field textarea,
+.lifecycle-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+}
+.lifecycle-field textarea:focus,
+.lifecycle-field input:focus { outline: none; border-color: var(--color-primary, #0B6E4F); }
+.lifecycle-field small { color: #64748b; }
+
+.lifecycle-error { margin: 12px 0 0; color: #b91c1c; font-size: 0.88rem; font-weight: 600; }

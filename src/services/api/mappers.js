@@ -191,6 +191,12 @@ export const mapProject = (p) => p && ({
   deadlinePassed: Boolean(p.deadline) && new Date(p.deadline).getTime() <= Date.now(),
   status: label(PROJECT_STATUS, p.status),
   rawStatus: p.status,
+  // Owner and admins only (the server strips these for anyone else).
+  closeReason: p.close_reason || null,
+  closeNote: p.close_note || '',
+  closedAt: p.closed_at || null,
+  // Status a closed project returns to when reopened (OPEN unless closed in moderation).
+  reopenStatus: p.reopen_status || null,
   skills: skillNames(p.skills),
   attachments: (p.attachments || []).map(mapFile),
   clientId: p.client_id,

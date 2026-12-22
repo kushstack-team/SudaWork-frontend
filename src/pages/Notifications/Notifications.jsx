@@ -118,7 +118,7 @@ const Notifications = () => {
     if (activeTab === 'unread') return !n.isRead;
     if (activeTab === 'projects') {
       return ['proposal_received', 'proposal_accepted', 'proposal_rejected', 'proposal_withdrawn', 'proposal_updated', 'project_moderated',
-        'project_submitted', 'project_approved', 'project_rejected', 'project_match'].includes(n.type);
+        'project_submitted', 'project_approved', 'project_rejected', 'project_match', 'project_closed', 'project_reopened'].includes(n.type);
     }
     if (activeTab === 'contracts') {
       return ['work_submitted', 'revision_requested', 'contract_cancelled', 'new_message'].includes(n.type);
@@ -162,6 +162,10 @@ const Notifications = () => {
         return { icon: <FiFileText />, label: 'مشروع جديد في تخصصك', theme: 'proposal' };
       case 'project_rejected':
         return { icon: <FiAlertTriangle />, label: 'رفض نشر مشروع', theme: 'dispute' };
+      case 'project_closed':
+        return { icon: <FiClock />, label: 'إغلاق مشروع', theme: 'delivery' };
+      case 'project_reopened':
+        return { icon: <FiCheckCircle />, label: 'إعادة فتح مشروع', theme: 'success' };
       case 'proposal_received':
         return { icon: <FiFileText />, label: 'عرض جديد على المشروع', theme: 'proposal' };
       case 'proposal_rejected':

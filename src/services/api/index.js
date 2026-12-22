@@ -86,7 +86,10 @@ export const projectsApi = {
   create: async (data) => m.mapProject(await post('/projects', data)),
   update: async (id, data) => m.mapProject(await patch(`/projects/${id}`, data)),
   remove: (id) => del(`/projects/${id}`),
-  close: async (id) => m.mapProject(await post(`/projects/${id}/close`)),
+  // { reason, note }: reason is one of CLOSE_REASONS; note is required for OTHER.
+  close: async (id, data) => m.mapProject(await post(`/projects/${id}/close`, data)),
+  // { deadline } is required when the old deadline has passed.
+  reopen: async (id, data = {}) => m.mapProject(await post(`/projects/${id}/reopen`, data)),
   mine: async () => (await get('/clients/me/projects')).map(m.mapProject),
   proposals: async (id) => (await get(`/projects/${id}/proposals`)).map(m.mapProposal),
   // Every bid on a project, for featured freelancers (403 FEATURED_REQUIRED otherwise).

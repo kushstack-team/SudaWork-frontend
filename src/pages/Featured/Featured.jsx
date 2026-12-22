@@ -14,15 +14,10 @@ import useApiData from '../../hooks/useApiData';
 import { api } from '../../services/api';
 import { getErrorMessage } from '../../utils/errorHandler';
 import { formatDate, paymentMethodLabel } from '../../utils/formatters';
+import { acceptedPaymentMethods, effectiveMethod } from '../../constants/paymentMethods';
 import './Featured.css';
 
 const sdg = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.س`;
-const METHODS = [
-  { id: 'Bankak', name: 'بنكك', hint: 'تطبيق بنك الخرطوم' },
-  { id: 'Bank Transfer', name: 'تحويل بنكي', hint: 'من أي بنك سوداني' },
-  { id: 'Zain Cash', name: 'زين كاش', hint: 'محفظة زين' },
-  { id: 'MTN Cash', name: 'MTN كاش', hint: 'محفظة MTN' },
-];
 const STATUS = {
   PENDING: { text: 'بانتظار المراجعة', tone: 'pending' },
   APPROVED: { text: 'مفعّل', tone: 'ok' },
@@ -49,7 +44,7 @@ export default function Featured() {
   const membership = useApiData(() => api.featured.me(), [user?.id], { enabled: isFreelancer });
 
   const [checkoutPlan, setCheckoutPlan] = useState(null);
-  const [method, setMethod] = useState('Bankak');
+  const [method, setMethod] = useState('');
   const [reference, setReference] = useState('');
   const [proof, setProof] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -70,7 +65,7 @@ export default function Featured() {
     setFormError('');
     setReference('');
     setProof([]);
-    setMethod('Bankak');
+    setMethod('');
     setCheckoutPlan(plan);
   };
 
@@ -82,7 +77,7 @@ export default function Featured() {
     setSubmitting(true);
     setFormError('');
     try {
-      await api.featured.subscribe({ planId: checkoutPlan.id, paymentMethod: method, transactionReference: reference.trim(), proofFileId: proofFile.id });
+      await api.featured.subscribe({ planId: checkoutPlan.id, paymentMethod: chosenMethod, transactionReference: reference.trim(), proofFileId: proofFile.id });
       setCheckoutPlan(null);
       setNotice('تم إرسال طلبك. ستراجع الإدارة التحويل وتفعّل اشتراكك، وسيصلك إشعار عند التفعيل.');
       membership.reload();
@@ -115,6 +110,11 @@ export default function Featured() {
   }, [staleSession, refreshUser]);
 
   const instructions = settings?.payment_instructions;
+  // Membership has its own transfer note (e.g. the comment to write on the
+  // transfer); the escrow note is for contract payments and is not shown here.
+  const membershipNote = instructions?.subscriptionNotes;
+  const methods = acceptedPaymentMethods(settings);
+  const chosenMethod = effectiveMethod(method, methods);
   const lastRejected = me?.history?.find((h) => h.status === 'REJECTED' || h.status === 'REVOKED');
   const showRejected = lastRejected && !pending && !me?.isFeatured && me.history[0]?.id === lastRejected.id;
   const benefits = [
@@ -277,7 +277,7 @@ export default function Featured() {
                 <strong>{sdg(checkoutPlan.price)}</strong>
               </div>
 
-              {instructions?.accountNumber || instructions?.notes ? (
+              {instructions?.accountNumber || instructions?.phone || membershipNote ? (
                 <div className="featured-instructions">
                   <FiInfo />
                   <p>
@@ -286,7 +286,7 @@ export default function Featured() {
                     {instructions.accountName && <>اسم الحساب: <strong>{instructions.accountName}</strong><br /></>}
                     {instructions.accountNumber && <>رقم الحساب: <strong>{instructions.accountNumber}</strong><br /></>}
                     {instructions.phone && <>رقم الهاتف: <strong>{instructions.phone}</strong><br /></>}
-                    {instructions.notes}
+                    {membershipNote}
                   </p>
                 </div>
               ) : (
@@ -300,10 +300,10 @@ export default function Featured() {
 
               <fieldset className="featured-field">
                 <legend>طريقة التحويل</legend>
-                <div className="pay-methods">
-                  {METHODS.map((m) => (
-                    <label key={m.id} className={`pay-method${method === m.id ? ' is-selected' : ''}`}>
-                      <input type="radio" name="featured-method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
+                <div className={`pay-methods${methods.length === 1 ? ' pay-methods--single' : ''}`}>
+                  {methods.map((m) => (
+                    <label key={m.id} className={`pay-method${chosenMethod === m.id ? ' is-selected' : ''}`}>
+                      <input type="radio" name="featured-method" value={m.id} checked={chosenMethod === m.id} onChange={() => setMethod(m.id)} />
                       <span className="pay-method__dot" aria-hidden="true" />
                       <span className="pay-method__text">
                         <strong>{m.name}</strong>
