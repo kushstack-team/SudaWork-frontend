@@ -30,6 +30,8 @@
 .rating-badge-new {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: fit-content;
   padding: 3px 10px;
   border: 1px solid #a7f3d0;
   border-radius: 999px;

@@ -70,11 +70,12 @@
 }
 .bid-row--mine { outline: 2px solid #1d9bf0; outline-offset: -2px; }
 .bid-row__avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-.bid-row__who { display: grid; gap: 2px; min-width: 0; }
+.bid-row__who { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .bid-row__name { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; flex-wrap: wrap; }
 .bid-row__name a { color: inherit; text-decoration: none; }
 .bid-row__name a:hover { text-decoration: underline; }
-.bid-row__title { color: #64748b; font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bid-row__title { max-width: 100%; color: #64748b; font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bid-row__who .rating-badge-new, .bid-row__who .rating-badge-ui { margin-top: 2px; }
 .bid-row__mine { margin-inline-start: 6px; background: #1d9bf0; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; }
 .bid-row__terms { display: grid; justify-items: end; gap: 2px; text-align: end; }
 .bid-row__terms strong { font-size: 1rem; color: #0f172a; white-space: nowrap; }
