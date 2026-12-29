@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import './ForgotPassword.css';
 import Logo from '../../components/Logo/Logo';
 import { validateEmail } from '../../utils/validators';
 import { api } from '../../services/api';

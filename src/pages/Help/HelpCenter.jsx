@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePlatform } from '../../context/platform';
 import { api } from '../../services/api';
 import { FiHelpCircle, FiMail, FiPhone, FiShield } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 import './Help.css';
 
 export default function HelpCenter() {
@@ -24,6 +25,8 @@ export default function HelpCenter() {
   const contactInfo = platformSettings?.contact_info || fetchedContact || {};
   const supportEmail = contactInfo.email || 'support@sudawork.com';
   const supportPhone = contactInfo.phone || '+249 91 234 5678';
+  const whatsappDigits = String(supportPhone).replace(/\D/g, '').replace(/^00/, '');
+  const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : '';
 
   const FAQS = [
     {
@@ -32,7 +35,7 @@ export default function HelpCenter() {
     },
     {
       q: 'ما هي طرق الدفع والسحب المتاحة داخل السودان؟',
-      a: 'ندعم التحويل البنكي المباشر عبر تطبيق بنكك (بنك الخرطوم)، بالإضافة إلى المحافظ الإلكترونية المعتمدة مثل فوري وأوكاش وزين كاش.'
+      a: 'ندعم حالياً التحويل البنكي المباشر عبر تطبيق بنكك (بنك الخرطوم).'
     },
     {
       q: 'ماذا أفعل إذا واجهت مشكلة في جودة العمل أو موعد التسليم؟',
@@ -70,8 +73,19 @@ export default function HelpCenter() {
             <div className="contact-icon phone"><FiPhone /></div>
             <h3>الهاتف وخدمة العملاء</h3>
             <p>للمساعدة الفورية في عمليات الإيداع والتحكيم.</p>
-            <span className="contact-link dir-ltr">
-              {supportPhone || '+249 123 456 789'}
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-whatsapp-btn"
+              >
+                <FaWhatsapp className="whatsapp-icon" aria-hidden="true" />
+                <span>تواصل عبر واتساب</span>
+              </a>
+            )}
+            <span className="contact-phone-number" dir="ltr">
+              {supportPhone}
             </span>
           </div>
 

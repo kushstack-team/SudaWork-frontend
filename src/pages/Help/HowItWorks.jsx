@@ -37,7 +37,7 @@ export default function HowItWorks() {
             <div className="step-card">
               <div className="step-number">3</div>
               <h3>أمّن ميزانيتك عبر الضمان المالي</h3>
-              <p>قم بإيداع قيمة المشروع عبر التحويل البنكي أو المحافظ الرقمية المعتمدة (بنكك، زين كاش، MTN) بأمان تام.</p>
+              <p>قم بإيداع قيمة المشروع عبر تطبيق بنكك (بنك الخرطوم) بأمان تام.</p>
             </div>
 
             <div className="step-card">

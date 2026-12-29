@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
-import { FaX, FaInstagram, FaLinkedin, FaFacebook, FaTiktok } from 'react-icons/fa6';
+import { FaInstagram, FaLinkedin, FaFacebook } from 'react-icons/fa6';
 import { FiChevronDown } from 'react-icons/fi';
 
 const FOOTER_SECTIONS = [
@@ -123,11 +123,30 @@ const Footer = () => {
           <div className="footer-social-section">
             <span className="socials-label">تابعنا على:</span>
             <div className="footer-social-icons">
-              <a href="#x" aria-label="X (Twitter)"><FaX /></a>
-              <a href="#linkedin" aria-label="LinkedIn"><FaLinkedin /></a>
-              <a href="#facebook" aria-label="Facebook"><FaFacebook /></a>
-              <a href="#instagram" aria-label="Instagram"><FaInstagram /></a>
-              <a href="#tiktok" aria-label="TikTok"><FaTiktok /></a>
+              <a
+                href="https://www.linkedin.com/company/sudawork"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                <FaLinkedin />
+              </a>
+              <a
+                href="https://www.facebook.com/people/SudaWork"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+              >
+                <FaFacebook />
+              </a>
+              <a
+                href="https://www.instagram.com/sudawork.sd/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+              >
+                <FaInstagram />
+              </a>
             </div>
           </div>
         </div>

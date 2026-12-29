@@ -119,11 +119,17 @@
   margin-bottom: 28px;
 }
 
-.notice-mail-icon {
-  font-size: 1.8rem;
+.notice-whatsapp-icon {
+  font-size: 1.9rem;
   color: #16a34a;
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.openings-notice-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .openings-notice-box h4 {
@@ -136,14 +142,42 @@
 .openings-notice-box p {
   font-size: 0.92rem;
   color: #166534;
-  margin: 0;
+  margin: 0 0 14px 0;
   line-height: 1.6;
 }
 
-.careers-email-link {
+.careers-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: #15803d;
-  text-decoration: underline;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.careers-whatsapp-btn:hover {
+  background-color: #15803d;
+  transform: translateY(-1px);
+}
+
+.careers-whatsapp-btn .whatsapp-btn-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.careers-phone-number {
+  margin-top: 8px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #166534;
 }
 
 .freelance-alternative-box {
