@@ -171,15 +171,6 @@
   flex-shrink: 0;
 }
 
-.careers-phone-number {
-  margin-top: 8px;
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #166534;
-}
-
 .freelance-alternative-box {
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;

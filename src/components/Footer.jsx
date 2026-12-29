@@ -132,7 +132,7 @@ const Footer = () => {
                 <FaLinkedin />
               </a>
               <a
-                href="https://www.facebook.com/people/SudaWork"
+                href="https://www.facebook.com/people/SudaWork/61597474663006/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"

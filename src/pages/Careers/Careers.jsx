@@ -84,9 +84,6 @@ export default function Careers() {
                   <span>تواصل عبر واتساب</span>
                 </a>
               )}
-              <span className="careers-phone-number" dir="ltr">
-                {supportPhone}
-              </span>
             </div>
           </div>
 

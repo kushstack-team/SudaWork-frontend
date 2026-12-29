@@ -84,9 +84,6 @@ export default function HelpCenter() {
                 <span>تواصل عبر واتساب</span>
               </a>
             )}
-            <span className="contact-phone-number" dir="ltr">
-              {supportPhone}
-            </span>
           </div>
 
           <div className="help-contact-card">
